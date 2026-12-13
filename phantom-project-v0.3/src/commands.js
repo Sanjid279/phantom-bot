@@ -4,7 +4,7 @@ import {
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
 const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
-const QUICK_COMMANDS = '\n\n⚡ *QUICK COMMANDS*\n/r — Rank · /b — Birthday\n/le — Leaderboard · /p — Profile · /h — Help';
+const QUICK_COMMANDS = '\n\n⚡ *QUICK COMMANDS*\n/r — Rank · /b — Birthday · /d — Daily\n/le — Leaderboard · /p — Profile · /a — Achievements · /h — Help';
 
 function sendCommandReply(sock, groupJid, msg, payload) {
   const text = typeof payload.text === 'string' ? payload.text + QUICK_COMMANDS : payload.text;
@@ -51,6 +51,8 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 /r — Rank
 /le — Leaderboard
 /p — Profile
+/d — Daily
+/a — Achievements
 /h — Help
 ━━━━━━━━━━━━━━━━━━
 *Stay active. Earn XP. Own your rank.* 👻` });
