@@ -52,7 +52,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       return sock.sendMessage(groupJid, { text: own ? `🏆 আপনার অবস্থান: ${position || 'তালিকায় নেই'}\nঅভিজ্ঞতা পয়েন্ট: ${own.xp}\nলেভেল: ${levelFor(own.xp)}` : 'এখনো র‍্যাঙ্কের তথ্য নেই।' }, { quoted: msg });
     }
     const top = getLeaderboard(groupJid, 10);
-    const lines = top.map((m, i) => `${i + 1}. @${m.user_jid.split('@')[0]} — ${m.xp} XP (Lv ${levelFor(m.xp)})`);
+    const lines = top.map((m, i) => `${i + 1}. @${m.user_jid.split('@')[0]} — ${m.xp} পয়েন্ট (লেভেল ${levelFor(m.xp)})`);
     return sock.sendMessage(groupJid, { text: `🏆 THE INNER CIRCLE — সেরা ১০ জন\n${lines.join('\n') || 'এখনো কারও র‍্যাঙ্ক তৈরি হয়নি।'}`, mentions: top.map(x => x.user_jid) }, { quoted: msg });
   }
 
