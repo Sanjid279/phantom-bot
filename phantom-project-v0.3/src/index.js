@@ -4,7 +4,7 @@ import pino from 'pino';
 import 'dotenv/config';
 import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday } from './database.js';
 import { handleCommand } from './commands.js';
-import { runBirthdayChecks, parseBirthday } from './birthday.js';
+import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
 const OWNER_JID = process.env.OWNER_JID || '';
 const BOT_PHONE_NUMBER = process.env.BOT_PHONE_NUMBER || '';
@@ -100,7 +100,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
           const monthName = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' })
             .format(new Date(Date.UTC(2024, month - 1, day)));
           await sock.sendMessage(groupJid, {
-            text: `🎂 Birthday saved: ${day} ${monthName}! Thank you 👻`,
+            text: `🎂 Birthday saved: ${day} ${monthName}! Thank you 👻\\n\\n🎉 Next birthday countdown:\\n${formatBirthdayCountdown(birthday).days} days, ${formatBirthdayCountdown(birthday).hours} hours, ${formatBirthdayCountdown(birthday).minutes} minutes, ${formatBirthdayCountdown(birthday).seconds} seconds remaining!`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
