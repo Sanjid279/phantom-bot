@@ -18,6 +18,14 @@ CREATE TABLE IF NOT EXISTS members (
   birthday_reminded INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (group_jid, user_jid)
 );
+
+CREATE TABLE IF NOT EXISTS birthday_notifications (
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  birthday_year INTEGER NOT NULL,
+  days_before INTEGER NOT NULL,
+  PRIMARY KEY (group_jid, user_jid, birthday_year, days_before)
+);
 `);
 
 const getMemberStmt = db.prepare(
@@ -95,4 +103,17 @@ export function getUnansweredBirthdayPrompts() {
 export function markBirthdayReminded(groupJid, userJid) {
   db.prepare('UPDATE members SET birthday_reminded = 1 WHERE group_jid = ? AND user_jid = ?')
     .run(groupJid, userJid);
+}
+
+
+export function hasBirthdayNotification(groupJid, userJid, year, daysBefore) {
+  return Boolean(db.prepare(
+    'SELECT 1 FROM birthday_notifications WHERE group_jid = ? AND user_jid = ? AND birthday_year = ? AND days_before = ?'
+  ).get(groupJid, userJid, year, daysBefore));
+}
+
+export function markBirthdayNotification(groupJid, userJid, year, daysBefore) {
+  db.prepare(
+    'INSERT OR IGNORE INTO birthday_notifications (group_jid, user_jid, birthday_year, days_before) VALUES (?, ?, ?, ?)'
+  ).run(groupJid, userJid, year, daysBefore);
 }
