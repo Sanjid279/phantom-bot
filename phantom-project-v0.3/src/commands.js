@@ -33,10 +33,11 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 🆔 */myid* — Show your WhatsApp ID
 
 ⚡ *QUICK ALIASES*
-/b or /bi — Birthday
-/ra — Rank
+/b — Birthday
+/r — Rank
 /le — Leaderboard
-/pr — Profile
+/p — Profile
+/h — Help
 ━━━━━━━━━━━━━━━━━━
 *Stay active. Earn XP. Own your rank.* 👻` }, { quoted: msg });
   }
