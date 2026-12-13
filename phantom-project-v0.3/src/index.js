@@ -84,8 +84,9 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         msg.message.imageMessage?.caption || '';
       if (!text) continue;
 
-      recordMessage(groupJid, senderJid, COOLDOWN);
-      if (text.trim().startsWith('/')) {
+      const isCommand = text.trim().startsWith('/');
+      recordMessage(groupJid, senderJid, COOLDOWN, !isCommand);
+      if (isCommand) {
         await handleCommand(sock, msg, groupJid, senderJid, text, OWNER_JID);
       }
     }
