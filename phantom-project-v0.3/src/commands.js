@@ -18,6 +18,17 @@ function sameAccount(a, b) {
 }
 
 
+
+async function isGroupAdmin(sock, groupJid, senderJid) {
+  const metadata = await sock.groupMetadata(groupJid);
+  const member = metadata.participants.find(participant =>
+    sameAccount(participant.id, senderJid) ||
+    sameAccount(participant.jid, senderJid) ||
+    sameAccount(participant.phoneNumber, senderJid)
+  );
+  return Boolean(member && (member.admin === 'admin' || member.admin === 'superadmin'));
+}
+
 function birthdayLabel(monthDay) {
   const [month, day] = monthDay.split('-').map(Number);
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -46,7 +57,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 🎂 */birthday DD/MM* — Set your birthday
 🎁 */daily* — Claim daily XP reward
 🏅 */achievements* — View unlocked badges
-🆔 */myid* — Show your WhatsApp ID
+🔒 */lock* — Admin-only group mode\n🔓 */unlock* — Open group chat\n🆔 */myid* — Show your WhatsApp ID
 
 ⚡ *QUICK ALIASES*
 /b — Birthday
@@ -61,6 +72,24 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   }
   if (command === '/myid') {
     return send({ text: `🆔 *YOUR WHATSAPP ID*\n━━━━━━━━━━━━━━━━━━\n${senderJid}\n━━━━━━━━━━━━━━━━━━` });
+  }
+
+
+  if (command === '/lock' || command === '/unlock') {
+    try {
+      const allowed = sameAccount(senderJid, ownerJid) ||
+        await isGroupAdmin(sock, groupJid, senderJid);
+      if (!allowed) {
+        return send({ text: '⛔ *ADMIN ACCESS ONLY*\\nOnly group admins and the Owner can change group posting permissions.' });
+      }
+      await sock.groupSettingUpdate(groupJid, command === '/lock' ? 'announcement' : 'not_announcement');
+      return send({ text: command === '/lock'
+        ? '🔒 *THE INNER CIRCLE IS LOCKED*\\nOnly admins can send messages now. 👻'
+        : '🔓 *THE INNER CIRCLE IS OPEN*\\nEveryone can send messages again. Let the chaos resume! 👻' });
+    } catch (error) {
+      console.error('PHANTOM group setting update failed:', error);
+      return send({ text: '⚠️ I could not change the group setting. Make PHANTOM a group admin and try again.' });
+    }
   }
 
   if (command === '/birthday') {
