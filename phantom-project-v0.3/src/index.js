@@ -5,6 +5,7 @@ import 'dotenv/config';
 import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday } from './database.js';
 import { handleCommand } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
+import { isAIRequest, replyWithAI } from './ai.js';
 
 const OWNER_JID = process.env.OWNER_JID || '';
 const BOT_PHONE_NUMBER = process.env.BOT_PHONE_NUMBER || '';
@@ -124,6 +125,11 @@ You can also type: */birthday 04/02* 👻`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
+      }
+
+      // AI only responds when a member addresses PHANTOM directly.
+      if (isAIRequest(msg, text, sock.user?.id)) {
+        await replyWithAI(sock, msg, groupJid, senderJid, text);
       }
     }
   });
