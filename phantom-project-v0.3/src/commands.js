@@ -44,7 +44,9 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 ⚡ */level* — Check your level
 🎂 */birthday* — View your birthday
 🎂 */birthday DD/MM* — Set your birthday
-🎁 */daily* — Claim daily XP reward\n🏅 */achievements* — View unlocked badges\n🆔 */myid* — Show your WhatsApp ID
+🎁 */daily* — Claim daily XP reward
+🏅 */achievements* — View unlocked badges
+🆔 */myid* — Show your WhatsApp ID
 
 ⚡ *QUICK ALIASES*
 /b — Birthday
@@ -57,7 +59,6 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 ━━━━━━━━━━━━━━━━━━
 *Stay active. Earn XP. Own your rank.* 👻` });
   }
-
   if (command === '/myid') {
     return send({ text: `🆔 *YOUR WHATSAPP ID*\n━━━━━━━━━━━━━━━━━━\n${senderJid}\n━━━━━━━━━━━━━━━━━━` });
   }
