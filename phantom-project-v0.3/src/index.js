@@ -46,14 +46,29 @@ async function startBot() {
 });
 
 sock.ev.on('group-participants.update', async ({ id, participants, action }) => {
-    if (action !== 'add') return;
-    for (const jid of participants) {
-      ensureMember(id, jid);
-      markBirthdayPrompt(id, jid);
-      await sock.sendMessage(id, {
-        text: `Welcome to THE INNER CIRCLE 👻 @${jid.split('@')[0]}!\nTomar birthday kobe? DD/MM format-e bolo.`,
-        mentions: [jid]
-      });
+    if (action !== 'add' || typeof id !== 'string' || !Array.isArray(participants)) return;
+
+    for (const participant of participants) {
+      // Baileys v7 sends participant objects; older versions may send JID strings.
+      const jid = typeof participant === 'string'
+        ? participant
+        : participant?.id || participant?.phoneNumber;
+
+      if (typeof jid !== 'string' || !jid.includes('@')) {
+        console.error('PHANTOM: Invalid group participant payload:', participant);
+        continue;
+      }
+
+      try {
+        ensureMember(id, jid);
+        markBirthdayPrompt(id, jid);
+        await sock.sendMessage(id, {
+          text: `Welcome to THE INNER CIRCLE 👻 @${jid.split('@')[0]}!\\nTomar birthday kobe? DD/MM format-e bolo.`,
+          mentions: [jid]
+        });
+      } catch (error) {
+        console.error('PHANTOM: Could not process new group member:', error);
+      }
     }
   });
 
