@@ -49,7 +49,7 @@ const LINK_WARNINGS = {
 function detectSpam(groupJid, senderJid, text) {
   const key = groupJid + ':' + senderJid;
   const now = Date.now();
-  const normalized = String(text || '').toLowerCase().replace(/\\s+/g, ' ').trim();
+  const normalized = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
   const recent = (recentMessageLog.get(key) || []).filter(item => now - item.at <= 10_000);
   recent.push({ text: normalized, at: now });
   recentMessageLog.set(key, recent.slice(-10));
@@ -120,7 +120,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         try {
           if (!sameAccount(jid, sock.user?.id)) {
             await sock.sendMessage(id, {
-              text: `👋 *UNTIL NEXT TIME, @${jid.split('@')[0]}!*\\nThe Inner Circle will keep your place warm. Take care out there. 👻`,
+              text: `👋 *UNTIL NEXT TIME, @${jid.split('@')[0]}!*\nThe Inner Circle will keep your place warm. Take care out there. 👻`,
               mentions: [jid]
             });
           }
