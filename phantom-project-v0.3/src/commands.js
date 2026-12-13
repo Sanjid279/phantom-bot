@@ -4,7 +4,7 @@ import {
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
 const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;\n
-const QUICK_COMMANDS = '\\n\\n⚡ *QUICK COMMANDS*\\n/r — Rank · /b — Birthday\\n/le — Leaderboard · /p — Profile · /h — Help';
+const QUICK_COMMANDS = '\n\n⚡ *QUICK COMMANDS*\n/r — Rank · /b — Birthday\n/le — Leaderboard · /p — Profile · /h — Help';
 
 function sendCommandReply(sock, groupJid, msg, payload) {
   const text = typeof payload.text === 'string' ? payload.text + QUICK_COMMANDS : payload.text;
@@ -13,7 +13,7 @@ function sendCommandReply(sock, groupJid, msg, payload) {
 
 function sameAccount(a, b) {
   if (!a || !b) return false;
-  const digits = value => String(value).split('@')[0].split(':')[0].replace(/\\D/g, '');
+  const digits = value => String(value).split('@')[0].split(':')[0].replace(/\D/g, '');
   return String(a) === String(b) || (digits(a).length >= 8 && digits(a) === digits(b));
 }
 
@@ -31,7 +31,8 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
   const quoted = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
-  const mention = quoted[0];\n  const send = payload => sendCommandReply(sock, groupJid, msg, payload);
+  const mention = quoted[0];
+  const send = payload => sendCommandReply(sock, groupJid, msg, payload);
 
   if (command === '/help') {
     return send({ text:
