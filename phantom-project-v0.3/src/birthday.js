@@ -84,7 +84,7 @@ export async function runBirthdayChecks(sock) {
     if (![7, 1, 0].includes(days)) continue;
     if (hasBirthdayNotification(row.group_jid, row.user_jid, year, days)) continue;
 
-    const note = days === 0 ? '🎂 *IT'S YOUR BIRTHDAY!* Happy birthday! 🎉 Let the celebration begin!' :
+    const note = days === 0 ? "🎂 *IT'S YOUR BIRTHDAY!* Happy birthday! 🎉 Let the celebration begin!" :
       `🎉 *BIRTHDAY COUNTDOWN!* Your big day is just ${days} day${days === 1 ? '' : 's'} away!`;
     await sock.sendMessage(row.group_jid, {
       text: `@${row.user_jid.split('@')[0]} ${note}`,
