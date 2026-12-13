@@ -38,11 +38,15 @@ export function ensureMember(groupJid, userJid) {
   return getMemberStmt.get(groupJid, userJid);
 }
 
-export function recordMessage(groupJid, userJid, cooldownSeconds = 60) {
+export function recordMessage(groupJid, userJid, cooldownSeconds = 60, earnXp = true) {
   const now = Math.floor(Date.now() / 1000);
   ensureMember(groupJid, userJid);
   addMessageStmt.run(groupJid, userJid);
   const member = getMemberStmt.get(groupJid, userJid);
+
+  // Commands count as messages but never award XP.
+  if (!earnXp) return { earned: 0, member };
+
   if (now - member.last_xp_at >= cooldownSeconds) {
     addXpStmt.run(1, now, groupJid, userJid);
     return { earned: 1, member: getMemberStmt.get(groupJid, userJid) };
