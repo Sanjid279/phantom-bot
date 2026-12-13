@@ -27,6 +27,15 @@ CREATE TABLE IF NOT EXISTS link_warnings (
   PRIMARY KEY (group_jid, user_jid)
 );
 
+
+CREATE TABLE IF NOT EXISTS daily_claims (
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  last_claim_date TEXT NOT NULL,
+  streak INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (group_jid, user_jid)
+);
+
 CREATE TABLE IF NOT EXISTS birthday_notifications (
   group_jid TEXT NOT NULL,
   user_jid TEXT NOT NULL,
@@ -143,4 +152,46 @@ export function addLinkWarning(groupJid, userJid) {
   return db.prepare(
     'SELECT warning_count FROM link_warnings WHERE group_jid = ? AND user_jid = ?'
   ).get(groupJid, userJid).warning_count;
+}
+
+
+function dhakaDateKey() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: process.env.BIRTHDAY_TIMEZONE || 'Asia/Dhaka',
+    year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return values.year + '-' + values.month + '-' + values.day;
+}
+
+export function claimDailyReward(groupJid, userJid) {
+  ensureMember(groupJid, userJid);
+  const today = dhakaDateKey();
+  const existing = db.prepare(
+    'SELECT last_claim_date, streak FROM daily_claims WHERE group_jid = ? AND user_jid = ?'
+  ).get(groupJid, userJid);
+
+  if (existing?.last_claim_date === today) {
+    return { claimed: false, streak: existing.streak, reward: 0, xp: getMember(groupJid, userJid).xp };
+  }
+
+  const yesterdayDate = new Date(today + 'T00:00:00Z');
+  yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
+  const yesterday = yesterdayDate.toISOString().slice(0, 10);
+  const streak = existing?.last_claim_date === yesterday ? existing.streak + 1 : 1;
+  const reward = 5 + Math.min(streak - 1, 7);
+
+  const transaction = db.transaction(() => {
+    db.prepare(`
+      INSERT INTO daily_claims (group_jid, user_jid, last_claim_date, streak)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(group_jid, user_jid)
+      DO UPDATE SET last_claim_date = excluded.last_claim_date, streak = excluded.streak
+    `).run(groupJid, userJid, today, streak);
+    db.prepare('UPDATE members SET xp = xp + ? WHERE group_jid = ? AND user_jid = ?')
+      .run(reward, groupJid, userJid);
+  });
+  transaction();
+
+  return { claimed: true, streak, reward, xp: getMember(groupJid, userJid).xp };
 }
