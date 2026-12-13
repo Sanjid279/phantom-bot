@@ -1,0 +1,94 @@
+import Database from 'better-sqlite3';
+import fs from 'node:fs';
+import path from 'node:path';
+
+fs.mkdirSync('./data', { recursive: true });
+const db = new Database(path.resolve('./data/phantom.sqlite'));
+db.pragma('journal_mode = WAL');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS members (
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  xp INTEGER NOT NULL DEFAULT 0,
+  messages INTEGER NOT NULL DEFAULT 0,
+  last_xp_at INTEGER NOT NULL DEFAULT 0,
+  birthday TEXT,
+  birthday_prompt_at INTEGER,
+  birthday_reminded INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (group_jid, user_jid)
+);
+`);
+
+const getMemberStmt = db.prepare(
+  'SELECT * FROM members WHERE group_jid = ? AND user_jid = ?'
+);
+const ensureMemberStmt = db.prepare(
+  'INSERT OR IGNORE INTO members (group_jid, user_jid) VALUES (?, ?)'
+);
+const addMessageStmt = db.prepare(
+  'UPDATE members SET messages = messages + 1 WHERE group_jid = ? AND user_jid = ?'
+);
+const addXpStmt = db.prepare(
+  'UPDATE members SET xp = xp + ?, last_xp_at = ? WHERE group_jid = ? AND user_jid = ?'
+);
+
+export function ensureMember(groupJid, userJid) {
+  ensureMemberStmt.run(groupJid, userJid);
+  return getMemberStmt.get(groupJid, userJid);
+}
+
+export function recordMessage(groupJid, userJid, cooldownSeconds = 60) {
+  const now = Math.floor(Date.now() / 1000);
+  ensureMember(groupJid, userJid);
+  addMessageStmt.run(groupJid, userJid);
+  const member = getMemberStmt.get(groupJid, userJid);
+  if (now - member.last_xp_at >= cooldownSeconds) {
+    addXpStmt.run(1, now, groupJid, userJid);
+    return { earned: 1, member: getMemberStmt.get(groupJid, userJid) };
+  }
+  return { earned: 0, member };
+}
+
+export function getMember(groupJid, userJid) {
+  return getMemberStmt.get(groupJid, userJid) ?? null;
+}
+
+export function getLeaderboard(groupJid, limit = 10) {
+  return db.prepare(
+    'SELECT user_jid, xp, messages FROM members WHERE group_jid = ? ORDER BY xp DESC, messages DESC LIMIT ?'
+  ).all(groupJid, limit);
+}
+
+export function setBirthday(groupJid, userJid, birthday) {
+  ensureMember(groupJid, userJid);
+  db.prepare('UPDATE members SET birthday = ?, birthday_reminded = 0 WHERE group_jid = ? AND user_jid = ?')
+    .run(birthday, groupJid, userJid);
+}
+
+export function getBirthday(groupJid, userJid) {
+  return getMember(groupJid, userJid)?.birthday ?? null;
+}
+
+export function getBirthdays() {
+  return db.prepare('SELECT group_jid, user_jid, birthday FROM members WHERE birthday IS NOT NULL').all();
+}
+
+export function markBirthdayPrompt(groupJid, userJid) {
+  ensureMember(groupJid, userJid);
+  db.prepare('UPDATE members SET birthday_prompt_at = ?, birthday_reminded = 0 WHERE group_jid = ? AND user_jid = ?')
+    .run(Date.now(), groupJid, userJid);
+}
+
+export function getUnansweredBirthdayPrompts() {
+  return db.prepare(`
+    SELECT group_jid, user_jid FROM members
+    WHERE birthday IS NULL AND birthday_prompt_at IS NOT NULL
+      AND birthday_reminded = 0 AND birthday_prompt_at <= ?
+  `).all(Date.now() - 24 * 60 * 60 * 1000);
+}
+
+export function markBirthdayReminded(groupJid, userJid) {
+  db.prepare('UPDATE members SET birthday_reminded = 1 WHERE group_jid = ? AND user_jid = ?')
+    .run(groupJid, userJid);
+}
