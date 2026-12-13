@@ -82,3 +82,30 @@ export async function runBirthdayChecks(sock) {
     markBirthdayNotification(row.group_jid, row.user_jid, year, days);
   }
 }
+
+export function formatBirthdayCountdown(monthDay) {
+  const [month, day] = monthDay.split('-').map(Number);
+  const now = new Date();
+  const dhakaOffsetMs = 6 * 60 * 60 * 1000;
+  const dhakaNow = new Date(now.getTime() + dhakaOffsetMs);
+  let year = dhakaNow.getUTCFullYear();
+  let targetUtc;
+
+  while (true) {
+    const targetLocal = new Date(Date.UTC(year, month - 1, day));
+    if (targetLocal.getUTCMonth() === month - 1 && targetLocal.getUTCDate() === day) {
+      targetUtc = Date.UTC(year, month - 1, day) - dhakaOffsetMs;
+      if (targetUtc > now.getTime()) break;
+    }
+    year += 1;
+  }
+
+  let remaining = Math.max(0, targetUtc - now.getTime());
+  const days = Math.floor(remaining / 86400000);
+  remaining %= 86400000;
+  const hours = Math.floor(remaining / 3600000);
+  remaining %= 3600000;
+  const minutes = Math.floor(remaining / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  return { days, hours, minutes, seconds, year };
+}
