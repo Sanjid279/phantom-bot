@@ -25,7 +25,7 @@ export function isAIRequest(msg, text, botJid) {
   const botNumber = String(botJid || '').split('@')[0].split(':')[0];
   const hasMention = mentioned.some(jid => String(jid).split('@')[0].split(':')[0] === botNumber);
   const repliedToBot = String(context.participant || '').split('@')[0].split(':')[0] === botNumber;
-  const addressedByName = /(^|[^a-z])(?:hey\\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\\s*ফ্যান্টম/i.test(text);
+  const addressedByName = /(^|[^a-z])(?:hey\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\s*ফ্যান্টম/i.test(text);
   return Boolean(botNumber && (hasMention || repliedToBot || addressedByName));
 }
 
