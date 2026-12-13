@@ -13,6 +13,7 @@ const COOLDOWN = Number(process.env.XP_COOLDOWN_SECONDS || 60);
 
 let pairingCodeRequested = false;
 let birthdayInterval = null;
+const recentMessageLog = new Map();
 const LINK_PATTERN = /(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|gg|me|co|app|dev|info|biz|xyz|bd|uk|us|in)\b(?:\/\S*)?/i;
 
 function sameAccount(a, b) {
@@ -43,6 +44,22 @@ const LINK_WARNINGS = {
     '👻 *3rd WARNING*\nদোস্ত, শেষবারের মতো বলছি—লিংক না, এবার একটু শান্তি ছড়াও!'
   ]
 };
+
+
+function detectSpam(groupJid, senderJid, text) {
+  const key = groupJid + ':' + senderJid;
+  const now = Date.now();
+  const normalized = String(text || '').toLowerCase().replace(/\\s+/g, ' ').trim();
+  const recent = (recentMessageLog.get(key) || []).filter(item => now - item.at <= 10_000);
+  recent.push({ text: normalized, at: now });
+  recentMessageLog.set(key, recent.slice(-10));
+
+  const repeated = recent.filter(item => item.text === normalized).length >= 3;
+  const flooding = recent.filter(item => now - item.at <= 8_000).length >= 7;
+  if (repeated) return 'repeated messages';
+  if (flooding) return 'message flooding';
+  return null;
+}
 
 function pickRandom(items) {
   return items[Math.floor(Math.random() * items.length)];
@@ -117,7 +134,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *When's your birthday?*\nReply with a date like *4 February* or *04/02*.\nLet's make sure PHANTOM never misses your day! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/h — Help`,
+          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *When's your birthday?*\nReply with a date like *4 February* or *04/02*.\nLet's make sure PHANTOM never misses your day! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/d — Daily\n/a — Achievements\n/h — Help`,
           mentions: [jid]
         });
       } catch (error) {
@@ -169,6 +186,29 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
           }
         } catch (error) {
           console.error('PHANTOM: Link moderation check failed:', error);
+        }
+      }
+
+      // Basic anti-spam: catch repeated messages and rapid flooding; admins/owner are exempt.
+      const spamReason = detectSpam(groupJid, senderJid, text);
+      if (spamReason) {
+        try {
+          const exempt = sameAccount(senderJid, OWNER_JID) ||
+            await isGroupAdmin(sock, groupJid, senderJid);
+          if (!exempt) {
+            try {
+              await sock.sendMessage(groupJid, { delete: msg.key });
+            } catch (deleteError) {
+              console.error('PHANTOM: Could not delete spam. Make the bot a group admin:', deleteError);
+            }
+            await sock.sendMessage(groupJid, {
+              text: '🚫 *ANTI-SPAM WARNING*\\nPlease slow down. Repeated messages and flooding are not allowed in THE INNER CIRCLE. 👻',
+              mentions: [senderJid]
+            }, { quoted: msg });
+            continue;
+          }
+        } catch (error) {
+          console.error('PHANTOM: Anti-spam check failed:', error);
         }
       }
 
