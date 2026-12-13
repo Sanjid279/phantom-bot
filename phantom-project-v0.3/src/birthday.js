@@ -9,9 +9,9 @@ export function parseBirthday(text) {
     .replace(/[০-৯]/g, digit => String(banglaDigits.indexOf(digit)))
     .replace(/[,]/g, ' ').replace(/\s+/g, ' ');
   const monthNames = {
-    jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
-    apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
-    aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+    jan: 1, january: 1, feb: 2, february: 2, febuary: 2, feburary: 2,
+    mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6,
+    jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
     oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
     'জানুয়ারি': 1, 'জানুয়ারি': 1, 'ফেব্রুয়ারি': 2, 'ফেব্রুয়ারি': 2,
     'মার্চ': 3, 'এপ্রিল': 4, 'মে': 5, 'জুন': 6, 'জুলাই': 7,
@@ -20,21 +20,25 @@ export function parseBirthday(text) {
   };
 
   let day, month;
-  const numeric = s.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?$/);
+  // Extract a date even when it appears inside a longer Bangla/English sentence.
+  const numeric = s.match(/(?:^|\D)(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?(?!\d)/);
   if (numeric) {
     const a = Number(numeric[1]), b = Number(numeric[2]);
     if (a > 12) { day = a; month = b; }
     else if (b > 12) { month = a; day = b; }
     else { day = a; month = b; }
   } else {
-    const named = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z\u0980-\u09ff]+)(?:\s+\d{2,4})?$|^([a-z\u0980-\u09ff]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+\d{2,4})?$/);
+    const monthPattern = Object.keys(monthNames).sort((a, b) => b.length - a.length).join('|');
+    const beforeMonth = new RegExp('(?:^|\\b)(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + monthPattern + ')(?=\\b|\\s|$)', 'i');
+    const afterMonth = new RegExp('(?:^|\\b)(' + monthPattern + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=\\b|\\s|$)', 'i');
+    const named = s.match(beforeMonth) || s.match(afterMonth);
     if (!named) return null;
-    if (named[1]) {
+    if (/^\\d/.test(named[1])) {
       day = Number(named[1]);
       month = monthNames[named[2]];
     } else {
-      month = monthNames[named[3]];
-      day = Number(named[4]);
+      month = monthNames[named[1]];
+      day = Number(named[2]);
     }
   }
 
