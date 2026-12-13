@@ -14,7 +14,7 @@ const SILENT_TOKEN = '[PHANTOM_SILENT]';
 
 const SYSTEM_PROMPT = [
   'You are PHANTOM, the witty, intelligent, mysterious and friendly WhatsApp group companion of THE INNER CIRCLE.',
-  'Your motto: "We don\\'t collect people. We value them."',
+  'Your motto: "We don\'t collect people. We value them."',
   'Understand Bangla script, Banglish/Romanized Bangla, and English. Reply in the language and style used in the conversation.',
   'Your personality: lively, clever, playful, sometimes mischievous or lightly savage, but also caring, emotionally aware and respectful.',
   'You may tease close friends lightly, but never bully, humiliate, threaten, use slurs, or target sensitive traits. Be extra respectful to the group owner and admins.',
@@ -23,14 +23,14 @@ const SYSTEM_PROMPT = [
   'Keep replies concise and natural, usually 1–3 short sentences. Avoid excessive emojis, repetitive greetings, and robotic phrasing.',
   'When asked to join a conversation, respond only if you genuinely add value. If you have nothing useful, funny, supportive, or relevant to add, output exactly ' + SILENT_TOKEN + ' and nothing else.',
   'Never respond to every message. Do not encourage spam, harassment, or arguments.'
-].join('\\n');
+].join('\n');
 
 function cleanText(value, limit = 1200) {
-  return String(value || '').replace(/\\s+/g, ' ').trim().slice(0, limit);
+  return String(value || '').replace(/\s+/g, ' ').trim().slice(0, limit);
 }
 
 function botNumberFrom(jid) {
-  return String(jid || '').split('@')[0].split(':')[0].replace(/\\D/g, '');
+  return String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 }
 
 export function isAIRequest(msg, text, botJid) {
@@ -40,7 +40,7 @@ export function isAIRequest(msg, text, botJid) {
   const botNumber = botNumberFrom(botJid);
   const hasMention = mentioned.some(jid => botNumberFrom(jid) === botNumber);
   const repliedToBot = botNumberFrom(context.participant) === botNumber && Boolean(botNumber);
-  const addressedByName = /(^|[^a-z])(?:hey\\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\\s*ফ্যান্টম/i.test(text);
+  const addressedByName = /(^|[^a-z])(?:hey\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\s*ফ্যান্টম/i.test(text);
   return Boolean(addressedByName || (botNumber && (hasMention || repliedToBot)));
 }
 
@@ -59,7 +59,7 @@ export function shouldAIJoinConversation(groupJid, text) {
   const now = Date.now();
   if (now - (groupCooldowns.get(groupJid) || 0) < GROUP_COOLDOWN_MS) return false;
 
-  const meaningful = /[?？]|\\b(what do you think|any idea|anyone know|help me|should i|why|how|what happened|guys|friends)\\b|কি মনে হয়|কেউ জানো|কেউ বলতে পারো|কি করব|কেন এমন|মন খারাপ|ভালো লাগছে না|খুশি|সাহায্য|পরামর্শ/i.test(clean);
+  const meaningful = /[?？]|\b(what do you think|any idea|anyone know|help me|should i|why|how|what happened|guys|friends)\b|কি মনে হয়|কেউ জানো|কেউ বলতে পারো|কি করব|কেন এমন|মন খারাপ|ভালো লাগছে না|খুশি|সাহায্য|পরামর্শ/i.test(clean);
   const spontaneous = Math.random() < 0.035;
   if (!meaningful && !spontaneous) return false;
   groupCooldowns.set(groupJid, now);
@@ -84,10 +84,10 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
   const context = (groupContexts.get(groupJid) || [])
     .map(item => item.text)
     .filter(Boolean)
-    .join('\\n');
+    .join('\n');
   const userPrompt = direct
-    ? 'A member directly addressed you. Reply helpfully and naturally.\\nRecent group conversation:\\n' + (context || '(No earlier context)') + '\\n\\nTheir message: ' + cleanText(text)
-    : 'You are quietly observing THE INNER CIRCLE. Decide whether to join the conversation.\\nRecent group conversation:\\n' + (context || '(No earlier context)') + '\\n\\nLatest message: ' + cleanText(text) + '\\nOnly speak if you can add something genuinely relevant, funny, caring, or useful. Otherwise output exactly ' + SILENT_TOKEN + '.';
+    ? 'A member directly addressed you. Reply helpfully and naturally.\nRecent group conversation:\n' + (context || '(No earlier context)') + '\n\nTheir message: ' + cleanText(text)
+    : 'You are quietly observing THE INNER CIRCLE. Decide whether to join the conversation.\nRecent group conversation:\n' + (context || '(No earlier context)') + '\n\nLatest message: ' + cleanText(text) + '\nOnly speak if you can add something genuinely relevant, funny, caring, or useful. Otherwise output exactly ' + SILENT_TOKEN + '.';
 
   const contents = [...history, { role: 'user', parts: [{ text: userPrompt }] }];
 
