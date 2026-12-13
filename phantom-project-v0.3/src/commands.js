@@ -1,5 +1,5 @@
 import {
-  getMember, getLeaderboard, setBirthday, getBirthday
+  getMember, getLeaderboard, setBirthday, getBirthday, claimDailyReward
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
@@ -27,7 +27,7 @@ function birthdayLabel(monthDay) {
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
   const [typedCommand, ...rest] = body.split(/\s+/);
-  const aliases = { '/b': '/birthday', '/bi': '/birthday', '/r': '/rank', '/ra': '/rank', '/le': '/leaderboard', '/p': '/profile', '/pr': '/profile', '/h': '/help' };
+  const aliases = { '/d': '/daily', '/a': '/achievements', '/b': '/birthday', '/bi': '/birthday', '/r': '/rank', '/ra': '/rank', '/le': '/leaderboard', '/p': '/profile', '/pr': '/profile', '/h': '/help' };
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
   const quoted = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
@@ -44,7 +44,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 ⚡ */level* — Check your level
 🎂 */birthday* — View your birthday
 🎂 */birthday DD/MM* — Set your birthday
-🆔 */myid* — Show your WhatsApp ID
+🎁 */daily* — Claim daily XP reward\n🏅 */achievements* — View unlocked badges\n🆔 */myid* — Show your WhatsApp ID
 
 ⚡ *QUICK ALIASES*
 /b — Birthday
@@ -107,6 +107,31 @@ PHANTOM won't miss your day. 👻✨` });
 ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
 ━━━━━━━━━━━━━━━━━━
 *Every message counts. Every level tells a story.* 👻`, mentions: top.map(x => x.user_jid) });
+  }
+
+
+  if (command === '/daily') {
+    const result = claimDailyReward(groupJid, senderJid);
+    return send({ text: result.claimed
+      ? `🎁 *DAILY REWARD CLAIMED!*\\n━━━━━━━━━━━━━━━━━━\\n⭐ Reward: *+${result.reward} XP*\\n🔥 Current streak: *${result.streak} day(s)*\\n🏆 Total XP: *${result.xp}*\\n━━━━━━━━━━━━━━━━━━\\nCome back tomorrow to keep your streak alive! 👻`
+      : `⏳ *ALREADY CLAIMED!*\\n━━━━━━━━━━━━━━━━━━\\nYour daily reward is already collected.\\n🔥 Current streak: *${result.streak} day(s)*\\n⭐ Total XP: *${result.xp}*\\nCome back after midnight (Dhaka time). 👻` });
+  }
+
+  if (command === '/achievements') {
+    const member = getMember(groupJid, senderJid);
+    const xp = member?.xp || 0;
+    const messages = member?.messages || 0;
+    const badges = [
+      { name: 'First Steps', detail: '10 messages', unlocked: messages >= 10 },
+      { name: 'Active Soul', detail: '100 messages', unlocked: messages >= 100 },
+      { name: 'Conversation Veteran', detail: '500 messages', unlocked: messages >= 500 },
+      { name: 'XP Hunter', detail: '100 XP', unlocked: xp >= 100 },
+      { name: 'Elite Member', detail: '500 XP', unlocked: xp >= 500 },
+      { name: 'PHANTOM Legend', detail: '1,000 XP', unlocked: xp >= 1000 }
+    ];
+    const lines = badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`);
+    const unlocked = badges.filter(badge => badge.unlocked).length;
+    return send({ text: `🏅 *YOUR ACHIEVEMENTS*\\n━━━━━━━━━━━━━━━━━━\\n${lines.join('\\n')}\\n━━━━━━━━━━━━━━━━━━\\nUnlocked: *${unlocked}/${badges.length}*\\nKeep participating to unlock more. 👻`, mentions: [senderJid] });
   }
 
   if (command === '/profile' || command === '/level') {
