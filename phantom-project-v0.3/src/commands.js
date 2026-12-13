@@ -3,7 +3,7 @@ import {
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
-const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;\n
+const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
 const QUICK_COMMANDS = '\n\n⚡ *QUICK COMMANDS*\n/r — Rank · /b — Birthday\n/le — Leaderboard · /p — Profile · /h — Help';
 
 function sendCommandReply(sock, groupJid, msg, payload) {
