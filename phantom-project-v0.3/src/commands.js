@@ -22,7 +22,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 /profile — আপনার প্রোফাইল
 /level — আপনার লেভেল
 /birthday — জন্মদিন দেখুন
-/birthday DD/MM — জন্মদিন সেট করুন` }, { quoted: msg });
+/birthday DD/MM — জন্মদিন সেট করুন\n/b বা /bi — জন্মদিন\n/ra — র‍্যাঙ্ক\n/le — লিডারবোর্ড\n/pr — প্রোফাইল` }, { quoted: msg });
   }
 
   if (command === '/myid') {
