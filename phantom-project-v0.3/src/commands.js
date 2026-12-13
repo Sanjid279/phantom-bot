@@ -1,13 +1,19 @@
 import {
   getMember, getLeaderboard, setBirthday, getBirthday
 } from './database.js';
-import { parseBirthday } from './birthday.js';
+import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
 const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
 
+function birthdayLabel(monthDay) {
+  const [month, day] = monthDay.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(2024, month - 1, day)));
+}
+
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
-  const [typedCommand, ...rest] = body.split(/\s+/);
+  const [typedCommand, ...rest] = body.split(/\\s+/);
   const aliases = { '/b': '/birthday', '/bi': '/birthday', '/ra': '/rank', '/le': '/leaderboard', '/pr': '/profile' };
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
@@ -16,51 +22,83 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 
   if (command === '/help') {
     return sock.sendMessage(groupJid, { text:
-`👻 PHANTOM-এর কমান্ডসমূহ
-/help — সব কমান্ড দেখুন
-/myid — আপনার WhatsApp ID
-/rank — আপনার র‍্যাঙ্ক
-/leaderboard — সেরা ১০ জন
-/profile — আপনার প্রোফাইল
-/level — আপনার লেভেল
-/birthday — জন্মদিন দেখুন
-/birthday DD/MM — জন্মদিন সেট করুন\n/b বা /bi — জন্মদিন\n/ra — র‍্যাঙ্ক\n/le — লিডারবোর্ড\n/pr — প্রোফাইল` }, { quoted: msg });
+`👻 *ＰＨＡＮＴＯＭ — COMMAND CENTER*
+━━━━━━━━━━━━━━━━━━
+🏆 */rank* — Check your rank
+👑 */leaderboard* — Top 10 members
+🪪 */profile* — View your profile
+⚡ */level* — Check your level
+🎂 */birthday* — View your birthday
+🎂 */birthday DD/MM* — Set your birthday
+🆔 */myid* — Show your WhatsApp ID
+
+⚡ *QUICK ALIASES*
+/b or /bi — Birthday
+/ra — Rank
+/le — Leaderboard
+/pr — Profile
+━━━━━━━━━━━━━━━━━━
+*Stay active. Earn XP. Own your rank.* 👻` }, { quoted: msg });
   }
 
   if (command === '/myid') {
-    return sock.sendMessage(groupJid, { text: `আপনার আইডি: ${senderJid}` }, { quoted: msg });
+    return sock.sendMessage(groupJid, { text: `🆔 *YOUR WHATSAPP ID*\n\\` + senderJid + `\\`\n━━━━━━━━━━━━━━━━━━` }, { quoted: msg });
   }
 
   if (command === '/birthday') {
     if (!arg) {
       const bday = getBirthday(groupJid, senderJid);
-      return sock.sendMessage(groupJid, { text: bday ? `🎂 আপনার জন্মদিন সংরক্ষিত আছে: ${bday} (MM-DD)।` : 'জন্মদিন সেট করতে /birthday DD/MM লিখুন।' }, { quoted: msg });
+      return sock.sendMessage(groupJid, { text: bday
+        ? `🎂 *YOUR BIRTHDAY CARD*\n━━━━━━━━━━━━━━━━━━\n📅 Date: *${birthdayLabel(bday)}*\n✨ Your special day is saved with PHANTOM.\n\nTo update it, use: ` + '`/birthday DD/MM`'
+        : `🎂 *BIRTHDAY SETUP*\n━━━━━━━━━━━━━━━━━━\nYour special day isn't saved yet.\n\nSet it like this: ` + '`/birthday 04/02`' + `\nOr simply reply with a date when PHANTOM asks you. 👻` }, { quoted: msg });
     }
     const parsed = parseBirthday(arg);
-    if (!parsed) return sock.sendMessage(groupJid, { text: 'তারিখের ফরম্যাট: /birthday DD/MM (উদাহরণ: /birthday 14/08)' }, { quoted: msg });
+    if (!parsed) return sock.sendMessage(groupJid, { text: `⚠️ *DATE NOT RECOGNIZED*\n━━━━━━━━━━━━━━━━━━\nPlease use *DD/MM* format.\nExample: ` + '`/birthday 14/08`' }, { quoted: msg });
     setBirthday(groupJid, senderJid, parsed);
-    return sock.sendMessage(groupJid, { text: `🎂 আপনার জন্মদিন সংরক্ষণ করা হয়েছে: ${parsed} (MM-DD)।` }, { quoted: msg });
+    const countdown = formatBirthdayCountdown(parsed);
+    return sock.sendMessage(groupJid, { text:
+`🎉 *BIRTHDAY SAVED — MISSION COMPLETE!*
+━━━━━━━━━━━━━━━━━━
+🎂 Date: *${birthdayLabel(parsed)}*
+⏳ Next birthday in:
+   *${countdown.days} days · ${countdown.hours} hours*
+   *${countdown.minutes} minutes · ${countdown.seconds} seconds*
+━━━━━━━━━━━━━━━━━━
+PHANTOM won't miss your day. 👻✨` }, { quoted: msg });
   }
 
   if (command === '/leaderboard' || command === '/rank') {
     if (command === '/rank' && mention && senderJid === ownerJid) {
       const target = getMember(groupJid, mention);
-      return sock.sendMessage(groupJid, { text: target ? `👤 @${mention.split('@')[0]}\nঅভিজ্ঞতা পয়েন্ট: ${target.xp}\nলেভেল: ${levelFor(target.xp)}` : 'সদস্যের তথ্য পাওয়া যায়নি।', mentions: [mention] }, { quoted: msg });
+      return sock.sendMessage(groupJid, { text: target
+        ? `👤 *MEMBER RANK CARD*\n━━━━━━━━━━━━━━━━━━\n@ ${mention.split('@')[0]}\n⭐ XP: *${target.xp}*\n⚡ Level: *${levelFor(target.xp)}*`
+        : '🔎 Member data not found.', mentions: [mention] }, { quoted: msg });
     }
     if (command === '/rank') {
       const own = getMember(groupJid, senderJid);
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
-      return sock.sendMessage(groupJid, { text: own ? `🏆 আপনার অবস্থান: ${position || 'তালিকায় নেই'}\nঅভিজ্ঞতা পয়েন্ট: ${own.xp}\nলেভেল: ${levelFor(own.xp)}` : 'এখনো র‍্যাঙ্কের তথ্য নেই।' }, { quoted: msg });
+      return sock.sendMessage(groupJid, { text: own
+        ? `🏆 *YOUR RANK CARD*\n━━━━━━━━━━━━━━━━━━\n🥇 Position: *#${position || '—'}*\n⭐ Experience: *${own.xp} XP*\n⚡ Level: *${levelFor(own.xp)}*\n━━━━━━━━━━━━━━━━━━\nKeep showing up. Your rank is yours to earn. 👻`
+        : '📊 Your rank data is not ready yet. Keep chatting to get started!' }, { quoted: msg });
     }
     const top = getLeaderboard(groupJid, 10);
-    const lines = top.map((m, i) => `${i + 1}. @${m.user_jid.split('@')[0]} — ${m.xp} পয়েন্ট (লেভেল ${levelFor(m.xp)})`);
-    return sock.sendMessage(groupJid, { text: `🏆 THE INNER CIRCLE — সেরা ১০ জন\n${lines.join('\n') || 'এখনো কারও র‍্যাঙ্ক তৈরি হয়নি।'}`, mentions: top.map(x => x.user_jid) }, { quoted: msg });
+    const medals = ['🥇', '🥈', '🥉'];
+    const lines = top.map((m, i) => `${medals[i] || '🔹'} *#${i + 1}*  @${m.user_jid.split('@')[0]}\n      ${m.xp} XP  ·  Level ${levelFor(m.xp)}`);
+    return sock.sendMessage(groupJid, { text:
+`🏆 *ＴＨＥ ＩＮＮＥＲ ＣＩＲＣＬＥ*
+*TOP 10 LEADERBOARD*
+━━━━━━━━━━━━━━━━━━
+${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
+━━━━━━━━━━━━━━━━━━
+*Every message counts. Every level tells a story.* 👻`, mentions: top.map(x => x.user_jid) }, { quoted: msg });
   }
 
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
-    return sock.sendMessage(groupJid, { text: m ? `👤 আপনার প্রোফাইল\nঅভিজ্ঞতা পয়েন্ট: ${m.xp}\nলেভেল: ${levelFor(m.xp)}\nমোট মেসেজ: ${m.messages}` : 'এখনো কোনো প্রোফাইল তথ্য নেই।' }, { quoted: msg });
+    return sock.sendMessage(groupJid, { text: m
+      ? `🪪 *YOUR PHANTOM PROFILE*\n━━━━━━━━━━━━━━━━━━\n👤 Member: @${senderJid.split('@')[0]}\n⭐ Total XP: *${m.xp}*\n⚡ Current Level: *${levelFor(m.xp)}*\n💬 Messages: *${m.messages}*\n━━━━━━━━━━━━━━━━━━\n*Your presence builds the circle.* 👻`
+      : '🪪 Your profile is still empty. Start chatting and PHANTOM will track your progress!', mentions: [senderJid] }, { quoted: msg });
   }
   return null;
 }
