@@ -14,51 +14,51 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 
   if (command === '/help') {
     return sock.sendMessage(groupJid, { text:
-`👻 PHANTOM COMMANDS
-/help — command list
-/myid — show your WhatsApp ID
-/rank — your own rank
-/leaderboard — Top 10
-/profile — your profile
-/level — your level
-/birthday — show your birthday
-/birthday DD/MM — set birthday` }, { quoted: msg });
+`👻 PHANTOM-এর কমান্ডসমূহ
+/help — সব কমান্ড দেখুন
+/myid — আপনার WhatsApp ID
+/rank — আপনার র‍্যাঙ্ক
+/leaderboard — সেরা ১০ জন
+/profile — আপনার প্রোফাইল
+/level — আপনার লেভেল
+/birthday — জন্মদিন দেখুন
+/birthday DD/MM — জন্মদিন সেট করুন` }, { quoted: msg });
   }
 
   if (command === '/myid') {
-    return sock.sendMessage(groupJid, { text: `Your ID: ${senderJid}` }, { quoted: msg });
+    return sock.sendMessage(groupJid, { text: `আপনার আইডি: ${senderJid}` }, { quoted: msg });
   }
 
   if (command === '/birthday') {
     if (!arg) {
       const bday = getBirthday(groupJid, senderJid);
-      return sock.sendMessage(groupJid, { text: bday ? `🎂 Your birthday is saved: ${bday} (MM-DD).` : 'Tomar birthday set korte /birthday DD/MM likho.' }, { quoted: msg });
+      return sock.sendMessage(groupJid, { text: bday ? `🎂 আপনার জন্মদিন সংরক্ষিত আছে: ${bday} (MM-DD)।` : 'জন্মদিন সেট করতে /birthday DD/MM লিখুন।' }, { quoted: msg });
     }
     const parsed = parseBirthday(arg);
-    if (!parsed) return sock.sendMessage(groupJid, { text: 'Date format: /birthday DD/MM (example: /birthday 14/08)' }, { quoted: msg });
+    if (!parsed) return sock.sendMessage(groupJid, { text: 'তারিখের ফরম্যাট: /birthday DD/MM (উদাহরণ: /birthday 14/08)' }, { quoted: msg });
     setBirthday(groupJid, senderJid, parsed);
-    return sock.sendMessage(groupJid, { text: `🎂 Birthday saved: ${parsed} (MM-DD).` }, { quoted: msg });
+    return sock.sendMessage(groupJid, { text: `🎂 আপনার জন্মদিন সংরক্ষণ করা হয়েছে: ${parsed} (MM-DD)।` }, { quoted: msg });
   }
 
   if (command === '/leaderboard' || command === '/rank') {
     if (command === '/rank' && mention && senderJid === ownerJid) {
       const target = getMember(groupJid, mention);
-      return sock.sendMessage(groupJid, { text: target ? `👤 @${mention.split('@')[0]}\nXP: ${target.xp}\nLevel: ${levelFor(target.xp)}` : 'Member data not found.', mentions: [mention] }, { quoted: msg });
+      return sock.sendMessage(groupJid, { text: target ? `👤 @${mention.split('@')[0]}\nঅভিজ্ঞতা পয়েন্ট: ${target.xp}\nলেভেল: ${levelFor(target.xp)}` : 'সদস্যের তথ্য পাওয়া যায়নি।', mentions: [mention] }, { quoted: msg });
     }
     if (command === '/rank') {
       const own = getMember(groupJid, senderJid);
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
-      return sock.sendMessage(groupJid, { text: own ? `🏆 Your rank: ${position || 'Unranked'}\nXP: ${own.xp}\nLevel: ${levelFor(own.xp)}` : 'No rank data yet.' }, { quoted: msg });
+      return sock.sendMessage(groupJid, { text: own ? `🏆 আপনার অবস্থান: ${position || 'তালিকায় নেই'}\nঅভিজ্ঞতা পয়েন্ট: ${own.xp}\nলেভেল: ${levelFor(own.xp)}` : 'এখনো র‍্যাঙ্কের তথ্য নেই।' }, { quoted: msg });
     }
     const top = getLeaderboard(groupJid, 10);
     const lines = top.map((m, i) => `${i + 1}. @${m.user_jid.split('@')[0]} — ${m.xp} XP (Lv ${levelFor(m.xp)})`);
-    return sock.sendMessage(groupJid, { text: `🏆 THE INNER CIRCLE — TOP 10\n${lines.join('\n') || 'No members ranked yet.'}`, mentions: top.map(x => x.user_jid) }, { quoted: msg });
+    return sock.sendMessage(groupJid, { text: `🏆 THE INNER CIRCLE — সেরা ১০ জন\n${lines.join('\n') || 'এখনো কারও র‍্যাঙ্ক তৈরি হয়নি।'}`, mentions: top.map(x => x.user_jid) }, { quoted: msg });
   }
 
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
-    return sock.sendMessage(groupJid, { text: m ? `👤 Your profile\nXP: ${m.xp}\nLevel: ${levelFor(m.xp)}\nMessages: ${m.messages}` : 'No profile data yet.' }, { quoted: msg });
+    return sock.sendMessage(groupJid, { text: m ? `👤 আপনার প্রোফাইল\nঅভিজ্ঞতা পয়েন্ট: ${m.xp}\nলেভেল: ${levelFor(m.xp)}\nমোট মেসেজ: ${m.messages}` : 'এখনো কোনো প্রোফাইল তথ্য নেই।' }, { quoted: msg });
   }
   return null;
 }
