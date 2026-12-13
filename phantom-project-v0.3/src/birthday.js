@@ -4,18 +4,37 @@ import {
 } from './database.js';
 
 export function parseBirthday(text) {
-  const s = String(text).trim();
-  let m = s.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?$/);
-  if (!m) return null;
-  const a = Number(m[1]), b = Number(m[2]);
+  const s = String(text).trim().toLowerCase().replace(/[,]/g, ' ').replace(/\s+/g, ' ');
+  const monthNames = {
+    jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+    apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+    aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+    oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+  };
+
   let day, month;
-  if (a > 12) { day = a; month = b; }
-  else if (b > 12) { month = a; day = b; }
-  else { day = a; month = b; }
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const numeric = s.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?$/);
+  if (numeric) {
+    const a = Number(numeric[1]), b = Number(numeric[2]);
+    if (a > 12) { day = a; month = b; }
+    else if (b > 12) { month = a; day = b; }
+    else { day = a; month = b; }
+  } else {
+    const named = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)(?:\s+\d{2,4})?$|^([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+\d{2,4})?$/);
+    if (!named) return null;
+    if (named[1]) {
+      day = Number(named[1]);
+      month = monthNames[named[2]];
+    } else {
+      month = monthNames[named[3]];
+      day = Number(named[4]);
+    }
+  }
+
+  if (!month || month < 1 || month > 12 || day < 1 || day > 31) return null;
   const test = new Date(Date.UTC(2024, month - 1, day));
   if (test.getUTCMonth() !== month - 1 || test.getUTCDate() !== day) return null;
-  return `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return \`\${String(month).padStart(2, '0')}-\${String(day).padStart(2, '0')}\`;
 }
 
 function dhakaToday() {
