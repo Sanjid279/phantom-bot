@@ -7,7 +7,9 @@ const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
 
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
-  const [typedCommand, ...rest] = body.split(/\s+/);\n  const aliases = { '/b': '/birthday', '/bi': '/birthday', '/ra': '/rank', '/le': '/leaderboard', '/pr': '/profile' };\n  const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
+  const [typedCommand, ...rest] = body.split(/\s+/);
+  const aliases = { '/b': '/birthday', '/bi': '/birthday', '/ra': '/rank', '/le': '/leaderboard', '/pr': '/profile' };
+  const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
   const quoted = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
   const mention = quoted[0];
