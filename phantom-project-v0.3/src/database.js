@@ -82,6 +82,11 @@ export function getBirthday(groupJid, userJid) {
   return getMember(groupJid, userJid)?.birthday ?? null;
 }
 
+export function hasPendingBirthday(groupJid, userJid) {
+  const member = getMember(groupJid, userJid);
+  return Boolean(member && !member.birthday && member.birthday_prompt_at);
+}
+
 export function getBirthdays() {
   return db.prepare('SELECT group_jid, user_jid, birthday FROM members WHERE birthday IS NOT NULL').all();
 }
