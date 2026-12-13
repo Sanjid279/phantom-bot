@@ -71,7 +71,7 @@ PHANTOM won't miss your day. 👻✨` }, { quoted: msg });
     if (command === '/rank' && mention && senderJid === ownerJid) {
       const target = getMember(groupJid, mention);
       return sock.sendMessage(groupJid, { text: target
-        ? `👤 *MEMBER RANK CARD*\n━━━━━━━━━━━━━━━━━━\n@ ${mention.split('@')[0]}\n⭐ XP: *${target.xp}*\n⚡ Level: *${levelFor(target.xp)}*`
+        ? `👤 *MEMBER RANK CARD*\n━━━━━━━━━━━━━━━━━━\n@${mention.split('@')[0]}\n⭐ XP: *${target.xp}*\n⚡ Level: *${levelFor(target.xp)}*`
         : '🔎 Member data not found.', mentions: [mention] }, { quoted: msg });
     }
     if (command === '/rank') {
