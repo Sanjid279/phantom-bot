@@ -1,5 +1,6 @@
 import {
-  getBirthdays, getUnansweredBirthdayPrompts, markBirthdayReminded
+  getBirthdays, getUnansweredBirthdayPrompts, markBirthdayReminded,
+  hasBirthdayNotification, markBirthdayNotification
 } from './database.js';
 
 export function parseBirthday(text) {
@@ -17,13 +18,26 @@ export function parseBirthday(text) {
   return `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function daysUntil(monthDay) {
+function dhakaToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: process.env.BIRTHDAY_TIMEZONE || 'Asia/Dhaka',
+    year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return { year: Number(values.year), month: Number(values.month), day: Number(values.day) };
+}
+
+function birthdayCountdown(monthDay) {
   const [month, day] = monthDay.split('-').map(Number);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let next = new Date(today.getFullYear(), month - 1, day);
-  if (next < today) next = new Date(today.getFullYear() + 1, month - 1, day);
-  return Math.round((next - today) / 86400000);
+  const today = dhakaToday();
+  const todayUtc = Date.UTC(today.year, today.month - 1, today.day);
+  let year = today.year;
+  let nextUtc = Date.UTC(year, month - 1, day);
+  if (nextUtc < todayUtc) {
+    year += 1;
+    nextUtc = Date.UTC(year, month - 1, day);
+  }
+  return { days: Math.round((nextUtc - todayUtc) / 86400000), year };
 }
 
 export async function runBirthdayChecks(sock) {
@@ -36,14 +50,16 @@ export async function runBirthdayChecks(sock) {
   }
 
   for (const row of getBirthdays()) {
-    const days = daysUntil(row.birthday);
-    if ([7, 1, 0].includes(days)) {
-      const note = days === 0 ? '🎂 Aj tomar birthday! Happy Birthday!' :
-        `🎉 Tomar birthday ar ${days} din baki!`;
-      await sock.sendMessage(row.group_jid, {
-        text: `@${row.user_jid.split('@')[0]} ${note}`,
-        mentions: [row.user_jid]
-      });
-    }
+    const { days, year } = birthdayCountdown(row.birthday);
+    if (![7, 1, 0].includes(days)) continue;
+    if (hasBirthdayNotification(row.group_jid, row.user_jid, year, days)) continue;
+
+    const note = days === 0 ? '🎂 Aj tomar birthday! Happy Birthday!' :
+      `🎉 Tomar birthday ar ${days} din baki!`;
+    await sock.sendMessage(row.group_jid, {
+      text: `@${row.user_jid.split('@')[0]} ${note}`,
+      mentions: [row.user_jid]
+    });
+    markBirthdayNotification(row.group_jid, row.user_jid, year, days);
   }
 }
