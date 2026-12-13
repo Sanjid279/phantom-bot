@@ -24,7 +24,7 @@ const getMemberStmt = db.prepare(
   'SELECT * FROM members WHERE group_jid = ? AND user_jid = ?'
 );
 const ensureMemberStmt = db.prepare(
-  'INSERT OR IGNORE INTO members (group_jid, user_jid) VALUES (?, ?)'
+  'INSERT OR IGNORE INTO members (group_jid, user_jid) VALUES (@group_jid, @user_jid)'
 );
 const addMessageStmt = db.prepare(
   'UPDATE members SET messages = messages + 1 WHERE group_jid = ? AND user_jid = ?'
@@ -34,7 +34,7 @@ const addXpStmt = db.prepare(
 );
 
 export function ensureMember(groupJid, userJid) {
-  ensureMemberStmt.run(groupJid, userJid);
+  ensureMemberStmt.run({ group_jid: groupJid, user_jid: userJid });
   return getMemberStmt.get(groupJid, userJid);
 }
 
