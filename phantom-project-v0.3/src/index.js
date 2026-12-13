@@ -97,10 +97,12 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         if (birthday) {
           setBirthday(groupJid, senderJid, birthday);
           const [month, day] = birthday.split('-').map(Number);
-          const monthName = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' })
+          const monthName = new Intl.DateTimeFormat('bn-BD', { month: 'long', timeZone: 'UTC' })
             .format(new Date(Date.UTC(2024, month - 1, day)));
+          const bn = value => new Intl.NumberFormat('bn-BD').format(value);
+          const countdown = formatBirthdayCountdown(birthday);
           await sock.sendMessage(groupJid, {
-            text: `🎂 তোমার জন্মদিন ${day} ${monthName === 'February' ? 'ফেব্রুয়ারি' : monthName} হিসেবে সংরক্ষণ করা হয়েছে! ধন্যবাদ 👻\n\n🎉 পরবর্তী জন্মদিন আসতে বাকি:\n${formatBirthdayCountdown(birthday).days} দিন, ${formatBirthdayCountdown(birthday).hours} ঘণ্টা, ${formatBirthdayCountdown(birthday).minutes} মিনিট ও ${formatBirthdayCountdown(birthday).seconds} সেকেন্ড।`,
+            text: `🎂 তোমার জন্মদিন ${bn(day)} ${monthName} হিসেবে সংরক্ষণ করা হয়েছে! ধন্যবাদ 👻\n\n🎉 পরবর্তী জন্মদিন আসতে বাকি:\n${bn(countdown.days)} দিন, ${bn(countdown.hours)} ঘণ্টা, ${bn(countdown.minutes)} মিনিট ও ${bn(countdown.seconds)} সেকেন্ড।`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
