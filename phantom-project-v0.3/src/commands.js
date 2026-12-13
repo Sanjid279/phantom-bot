@@ -8,7 +8,7 @@ const QUICK_COMMANDS = '\\n\\n⚡ *QUICK COMMANDS*\\n/r — Rank · /b — Birth
 
 function sendCommandReply(sock, groupJid, msg, payload) {
   const text = typeof payload.text === 'string' ? payload.text + QUICK_COMMANDS : payload.text;
-  return sock.sendMessage(groupJid, { ...payload, text });
+  return sock.sendMessage(groupJid, { ...payload, text }, { quoted: msg });
 }
 
 function sameAccount(a, b) {
