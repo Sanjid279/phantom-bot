@@ -91,8 +91,10 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         continue;
       }
 
-      // Accept a natural birthday reply only after PHANTOM has asked this member.
-      if (hasPendingBirthday(groupJid, senderJid)) {
+      // Accept birthday dates as direct replies or inside natural messages.
+      const birthdayIntent = /birthday|birth day|জন্মদিন|জন্ম\\s*দিন|jonmodin|jormodin|jonomdin|jonmo\\s*din/i.test(text);
+      const pendingBirthday = hasPendingBirthday(groupJid, senderJid);
+      if (pendingBirthday || birthdayIntent) {
         const birthday = parseBirthday(text);
         if (birthday) {
           setBirthday(groupJid, senderJid, birthday);
@@ -102,7 +104,23 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
           const fmt = value => new Intl.NumberFormat('en-GB').format(value);
           const countdown = formatBirthdayCountdown(birthday);
           await sock.sendMessage(groupJid, {
-            text: `🎉 *BIRTHDAY LOCKED IN!*\n━━━━━━━━━━━━━━━━━━\n🎂 Saved date: *${day} ${monthName}*\n✨ Your special day is now on PHANTOM's radar.\n\n⏳ *Countdown to your next birthday*\n*${fmt(countdown.days)} days · ${fmt(countdown.hours)} hours*\n*${fmt(countdown.minutes)} minutes · ${fmt(countdown.seconds)} seconds*\n━━━━━━━━━━━━━━━━━━\nThe celebration is already waiting for you. 👻🎈`,
+            text: `🎉 *BIRTHDAY LOCKED IN!*
+━━━━━━━━━━━━━━━━━━
+🎂 Saved date: *${day} ${monthName}*
+✨ Your special day is now on PHANTOM's radar.
+
+⏳ *Countdown to your next birthday*
+*${fmt(countdown.days)} days · ${fmt(countdown.hours)} hours*
+*${fmt(countdown.minutes)} minutes · ${fmt(countdown.seconds)} seconds*
+━━━━━━━━━━━━━━━━━━
+The celebration is already waiting for you. 👻🎈`,
+            mentions: [senderJid]
+          }, { quoted: msg });
+        } else if (birthdayIntent) {
+          await sock.sendMessage(groupJid, {
+            text: `🎂 I got your birthday message, but couldn't read the date. 😅
+Try: *4 February* or *04/02*.
+You can also type: */birthday 04/02* 👻`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
