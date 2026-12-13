@@ -5,13 +5,14 @@ import 'dotenv/config';
 import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, addLinkWarning } from './database.js';
 import { handleCommand } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
-import { isAIRequest, replyWithAI } from './ai.js';
+import { isAIRequest, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
 
 const OWNER_JID = process.env.OWNER_JID || '';
 const BOT_PHONE_NUMBER = process.env.BOT_PHONE_NUMBER || '';
 const COOLDOWN = Number(process.env.XP_COOLDOWN_SECONDS || 60);
 
 let pairingCodeRequested = false;
+let birthdayInterval = null;
 const LINK_PATTERN = /(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|gg|me|co|app|dev|info|biz|xyz|bd|uk|us|in)\b(?:\/\S*)?/i;
 
 function sameAccount(a, b) {
@@ -49,7 +50,7 @@ function pickRandom(items) {
 
 
 async function startBot() {
-    pairingCodeRequested = false;
+  pairingCodeRequested = false;
   const { state, saveCreds } = await useMultiFileAuthState('./auth_info');
   const sock = makeWASocket({
     auth: state,
@@ -68,6 +69,9 @@ async function startBot() {
 
   if (connection === 'open') {
     console.log('PHANTOM connected successfully.');
+    if (birthdayInterval) clearInterval(birthdayInterval);
+    runBirthdayChecks(sock).catch(error => console.error('PHANTOM birthday check failed:', error));
+    birthdayInterval = setInterval(() => runBirthdayChecks(sock).catch(console.error), 60 * 60 * 1000);
   }
 
   if (connection === 'close') {
@@ -122,6 +126,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
 
       const isCommand = text.trim().startsWith('/');
       recordMessage(groupJid, senderJid, COOLDOWN, !isCommand);
+      if (!isCommand) rememberGroupMessage(groupJid, senderJid, text);
       if (isCommand) {
         await handleCommand(sock, msg, groupJid, senderJid, text, OWNER_JID);
         continue;
@@ -188,14 +193,15 @@ You can also type: */birthday 04/02* 👻`,
         }
       }
 
-      // AI only responds when a member addresses PHANTOM directly.
+      // PHANTOM answers direct calls, and occasionally joins relevant group conversations.
       if (isAIRequest(msg, text, sock.user?.id)) {
-        await replyWithAI(sock, msg, groupJid, senderJid, text);
+        await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: true });
+      } else if (shouldAIJoinConversation(groupJid, text)) {
+        await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: false });
       }
     }
   });
 
-  setInterval(() => runBirthdayChecks(sock).catch(console.error), 60 * 60 * 1000);
   console.log('PHANTOM is starting. Pairing-code setup is the next step.');
 }
 
