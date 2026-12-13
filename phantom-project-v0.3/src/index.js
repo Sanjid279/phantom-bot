@@ -99,7 +99,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *When's your birthday?*\nReply with a date like *4 February* or *04/02*.\nLet's make sure PHANTOM never misses your day! 🎉`,
+          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *When's your birthday?*\nReply with a date like *4 February* or *04/02*.\nLet's make sure PHANTOM never misses your day! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/h — Help`,
           mentions: [jid]
         });
       } catch (error) {
