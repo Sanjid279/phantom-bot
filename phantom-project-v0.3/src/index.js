@@ -63,7 +63,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `Welcome to THE INNER CIRCLE 👻 @${jid.split('@')[0]}!\\nTomar birthday kobe? DD/MM format-e bolo.`,
+          text: `THE INNER CIRCLE-এ স্বাগতম 👻 @${jid.split('@')[0]}!\n\nতোমার জন্মদিন কবে? তারিখটি ৪ ফেব্রুয়ারি অথবা ০৪/০২ এভাবে লিখে জানাও।`,
           mentions: [jid]
         });
       } catch (error) {
@@ -100,7 +100,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
           const monthName = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' })
             .format(new Date(Date.UTC(2024, month - 1, day)));
           await sock.sendMessage(groupJid, {
-            text: `🎂 Birthday saved: ${day} ${monthName}! Thank you 👻\\n\\n🎉 Next birthday countdown:\\n${formatBirthdayCountdown(birthday).days} days, ${formatBirthdayCountdown(birthday).hours} hours, ${formatBirthdayCountdown(birthday).minutes} minutes, ${formatBirthdayCountdown(birthday).seconds} seconds remaining!`,
+            text: `🎂 তোমার জন্মদিন ${day} ${monthName === 'February' ? 'ফেব্রুয়ারি' : monthName} হিসেবে সংরক্ষণ করা হয়েছে! ধন্যবাদ 👻\n\n🎉 পরবর্তী জন্মদিন আসতে বাকি:\n${formatBirthdayCountdown(birthday).days} দিন, ${formatBirthdayCountdown(birthday).hours} ঘণ্টা, ${formatBirthdayCountdown(birthday).minutes} মিনিট ও ${formatBirthdayCountdown(birthday).seconds} সেকেন্ড।`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
