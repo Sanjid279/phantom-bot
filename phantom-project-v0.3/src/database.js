@@ -19,6 +19,14 @@ CREATE TABLE IF NOT EXISTS members (
   PRIMARY KEY (group_jid, user_jid)
 );
 
+CREATE TABLE IF NOT EXISTS link_warnings (
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  warning_count INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (group_jid, user_jid)
+);
+
 CREATE TABLE IF NOT EXISTS birthday_notifications (
   group_jid TEXT NOT NULL,
   user_jid TEXT NOT NULL,
@@ -121,4 +129,18 @@ export function markBirthdayNotification(groupJid, userJid, year, daysBefore) {
   db.prepare(
     'INSERT OR IGNORE INTO birthday_notifications (group_jid, user_jid, birthday_year, days_before) VALUES (?, ?, ?, ?)'
   ).run(groupJid, userJid, year, daysBefore);
+}
+
+
+export function addLinkWarning(groupJid, userJid) {
+  const now = Date.now();
+  db.prepare(`
+    INSERT INTO link_warnings (group_jid, user_jid, warning_count, updated_at)
+    VALUES (?, ?, 1, ?)
+    ON CONFLICT(group_jid, user_jid)
+    DO UPDATE SET warning_count = warning_count + 1, updated_at = excluded.updated_at
+  `).run(groupJid, userJid, now);
+  return db.prepare(
+    'SELECT warning_count FROM link_warnings WHERE group_jid = ? AND user_jid = ?'
+  ).get(groupJid, userJid).warning_count;
 }
