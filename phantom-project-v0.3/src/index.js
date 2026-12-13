@@ -12,19 +12,19 @@ const BOT_PHONE_NUMBER = process.env.BOT_PHONE_NUMBER || '';
 const COOLDOWN = Number(process.env.XP_COOLDOWN_SECONDS || 60);
 
 let pairingCodeRequested = false;
-const LINK_PATTERN = /(?:https?:\\/\\/|www\\.)\\S+|\\b(?:[a-z0-9-]+\\.)+(?:com|net|org|io|gg|me|co|app|dev|info|biz|xyz|bd|uk|us|in)\\b(?:\\/\\S*)?/i;
+const LINK_PATTERN = /(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|gg|me|co|app|dev|info|biz|xyz|bd|uk|us|in)\b(?:\/\S*)?/i;
 
 function sameAccount(a, b) {
   if (!a || !b) return false;
-  const digits = value => String(value).split('@')[0].split(':')[0].replace(/\\D/g, '');
+  const digits = value => String(value).split('@')[0].split(':')[0].replace(/\D/g, '');
   return String(a) === String(b) || (digits(a).length >= 8 && digits(a) === digits(b));
 }
 
 async function isGroupAdmin(sock, groupJid, senderJid) {
   const metadata = await sock.groupMetadata(groupJid);
   const member = metadata.participants.find(p =>
-    p.id === senderJid || p.jid === senderJid ||
-    sameAccount(p.id, senderJid) || sameAccount(p.jid, senderJid)
+    p.id === senderJid || p.jid === senderJid || p.phoneNumber === senderJid ||
+    sameAccount(p.id, senderJid) || sameAccount(p.jid, senderJid) || sameAccount(p.phoneNumber, senderJid)
   );
   return Boolean(member && (member.admin === 'admin' || member.admin === 'superadmin'));
 }
