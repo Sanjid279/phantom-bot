@@ -4,12 +4,19 @@ import {
 } from './database.js';
 
 export function parseBirthday(text) {
-  const s = String(text).trim().toLowerCase().replace(/[,]/g, ' ').replace(/\s+/g, ' ');
+  const banglaDigits = '০১২৩৪৫৬৭৮৯';
+  const s = String(text).trim().toLowerCase()
+    .replace(/[০-৯]/g, digit => String(banglaDigits.indexOf(digit)))
+    .replace(/[,]/g, ' ').replace(/\s+/g, ' ');
   const monthNames = {
     jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
     apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
     aug: 8, august: 8, sep: 9, sept: 9, september: 9,
-    oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+    oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+    'জানুয়ারি': 1, 'জানুয়ারি': 1, 'ফেব্রুয়ারি': 2, 'ফেব্রুয়ারি': 2,
+    'মার্চ': 3, 'এপ্রিল': 4, 'মে': 5, 'জুন': 6, 'জুলাই': 7,
+    'আগস্ট': 8, 'অগাস্ট': 8, 'সেপ্টেম্বর': 9, 'অক্টোবর': 10,
+    'নভেম্বর': 11, 'ডিসেম্বর': 12
   };
 
   let day, month;
@@ -20,7 +27,7 @@ export function parseBirthday(text) {
     else if (b > 12) { month = a; day = b; }
     else { day = a; month = b; }
   } else {
-    const named = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)(?:\s+\d{2,4})?$|^([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+\d{2,4})?$/);
+    const named = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z\u0980-\u09ff]+)(?:\s+\d{2,4})?$|^([a-z\u0980-\u09ff]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+\d{2,4})?$/);
     if (!named) return null;
     if (named[1]) {
       day = Number(named[1]);
