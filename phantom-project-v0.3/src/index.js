@@ -2,7 +2,7 @@ import qrcode from 'qrcode-terminal';
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers } from 'baileys';
 import pino from 'pino';
 import 'dotenv/config';
-import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday } from './database.js';
+import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, addLinkWarning } from './database.js';
 import { handleCommand } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
 import { isAIRequest, replyWithAI } from './ai.js';
@@ -12,6 +12,41 @@ const BOT_PHONE_NUMBER = process.env.BOT_PHONE_NUMBER || '';
 const COOLDOWN = Number(process.env.XP_COOLDOWN_SECONDS || 60);
 
 let pairingCodeRequested = false;
+const LINK_PATTERN = /(?:https?:\\/\\/|www\\.)\\S+|\\b(?:[a-z0-9-]+\\.)+(?:com|net|org|io|gg|me|co|app|dev|info|biz|xyz|bd|uk|us|in)\\b(?:\\/\\S*)?/i;
+
+function sameAccount(a, b) {
+  if (!a || !b) return false;
+  const digits = value => String(value).split('@')[0].split(':')[0].replace(/\\D/g, '');
+  return String(a) === String(b) || (digits(a).length >= 8 && digits(a) === digits(b));
+}
+
+async function isGroupAdmin(sock, groupJid, senderJid) {
+  const metadata = await sock.groupMetadata(groupJid);
+  const member = metadata.participants.find(p =>
+    p.id === senderJid || p.jid === senderJid ||
+    sameAccount(p.id, senderJid) || sameAccount(p.jid, senderJid)
+  );
+  return Boolean(member && (member.admin === 'admin' || member.admin === 'superadmin'));
+}
+
+const LINK_WARNINGS = {
+  1: '⚠️ *1st WARNING*\nওরে দোস্ত! এগুলো ভালো না—গ্রুপে লিংক দিও না। 😅',
+  2: [
+    '😏 *2nd WARNING*\nদোস্ত, লিংক বিলি করার টেন্ডার কি তুমি একাই পেয়েছো নাকি? এবার থামো!',
+    '😂 *2nd WARNING*\nআবার লিংক! গ্রুপটা কি তোমার বিজ্ঞাপনের বিলবোর্ড?',
+    '👀 *2nd WARNING*\nলিংকটা মুছে দিলাম, এবার নিজের সম্মানটাও বাঁচাও বন্ধু!'
+  ],
+  3: [
+    '🚨 *3rd WARNING*\nএই যে Link Minister, আরেকবার দিলে PHANTOM-এর সঙ্গে মিটিং বসবে! 👻',
+    '🤣 *3rd WARNING*\nতোমার লিংক-প্রেম দেখে মনে হচ্ছে Wi-Fi-ই তোমার আত্মীয়!',
+    '👻 *3rd WARNING*\nদোস্ত, শেষবারের মতো বলছি—লিংক না, এবার একটু শান্তি ছড়াও!'
+  ]
+};
+
+function pickRandom(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
 
 async function startBot() {
     pairingCodeRequested = false;
@@ -90,6 +125,32 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
       if (isCommand) {
         await handleCommand(sock, msg, groupJid, senderJid, text, OWNER_JID);
         continue;
+      }
+
+      // Remove links posted by regular members; group admins and the configured owner are exempt.
+      if (LINK_PATTERN.test(text)) {
+        try {
+          const exempt = sameAccount(senderJid, OWNER_JID) ||
+            await isGroupAdmin(sock, groupJid, senderJid);
+          if (!exempt) {
+            try {
+              await sock.sendMessage(groupJid, { delete: msg.key });
+            } catch (deleteError) {
+              console.error('PHANTOM: Could not delete link. Make the bot a group admin:', deleteError);
+            }
+            const warningCount = addLinkWarning(groupJid, senderJid);
+            const warning = warningCount === 1
+              ? LINK_WARNINGS[1]
+              : pickRandom(warningCount === 2 ? LINK_WARNINGS[2] : LINK_WARNINGS[3]);
+            await sock.sendMessage(groupJid, {
+              text: warning,
+              mentions: [senderJid]
+            }, { quoted: msg });
+            continue;
+          }
+        } catch (error) {
+          console.error('PHANTOM: Link moderation check failed:', error);
+        }
       }
 
       // Accept birthday dates as direct replies or inside natural messages.
