@@ -84,7 +84,7 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
   const history = histories.get(groupJid) || [];
   const contextMessages = groupContexts.get(groupJid) || [];
   const previousContext = contextMessages.slice(0, -1);
-  const context = previousContext.map(item => item.text).filter(Boolean).join('\\n');
+  const context = previousContext.map(item => item.text).filter(Boolean).join('\n');
   const userPrompt = direct
     ? 'A member directly addressed you. Reply helpfully and naturally.\nRecent group conversation:\n' + (context || '(No earlier context)') + '\n\nTheir message: ' + cleanText(text)
     : 'You are quietly observing THE INNER CIRCLE. Decide whether to join the conversation.\nRecent group conversation:\n' + (context || '(No earlier context)') + '\n\nLatest message: ' + cleanText(text) + '\nOnly speak if you can add something genuinely relevant, funny, caring, or useful. Otherwise output exactly ' + SILENT_TOKEN + '.';
