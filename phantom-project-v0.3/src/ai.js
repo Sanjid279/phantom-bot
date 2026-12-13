@@ -26,12 +26,15 @@ export function isAIRequest(msg, text, botJid) {
   const hasMention = mentioned.some(jid => String(jid).split('@')[0].split(':')[0] === botNumber);
   const repliedToBot = String(context.participant || '').split('@')[0].split(':')[0] === botNumber;
   const addressedByName = /(^|[^a-z])(?:hey\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\s*ফ্যান্টম/i.test(text);
-  return Boolean(botNumber && (hasMention || repliedToBot || addressedByName));
+  return Boolean(addressedByName || (botNumber && (hasMention || repliedToBot)));
 }
 
 export async function replyWithAI(sock, msg, groupJid, senderJid, text) {
   if (!API_KEY) {
-    console.warn('PHANTOM AI: GEMINI_API_KEY is not configured.');
+    console.error('PHANTOM AI: GEMINI_API_KEY is not configured in this Codespace.');
+    await sock.sendMessage(groupJid, {
+      text: "👻 My AI brain isn't connected yet. The GEMINI_API_KEY Codespaces secret is missing. Ask the Owner to add it, then restart the Codespace."
+    }, { quoted: msg });
     return;
   }
 
@@ -70,11 +73,10 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text) {
     if (!response.ok) {
       const message = data?.error?.message || `HTTP ${response.status}`;
       console.error('PHANTOM AI request failed:', message);
-      if (response.status === 429) {
-        await sock.sendMessage(groupJid, {
-          text: '👻 Easy there! My AI brain needs a short cooldown. Try again in a little while.'
-        }, { quoted: msg });
-      }
+      const userMessage = response.status === 429
+        ? '👻 Easy there! My AI brain needs a short cooldown. Try again in a little while.'
+        : `👻 My AI connection failed (HTTP ${response.status}). The Owner can check the Codespaces Terminal for details.`;
+      await sock.sendMessage(groupJid, { text: userMessage }, { quoted: msg });
       return;
     }
 
@@ -84,7 +86,10 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text) {
       .trim();
 
     if (!answer) {
-      console.warn('PHANTOM AI: No text response returned.');
+      console.warn('PHANTOM AI: No text response returned:', JSON.stringify(data).slice(0, 1200));
+      await sock.sendMessage(groupJid, {
+        text: "👻 I received the request, but my AI didn't return a text answer. Try asking again."
+      }, { quoted: msg });
       return;
     }
 
