@@ -159,7 +159,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
       }
 
       // Accept birthday dates as direct replies or inside natural messages.
-      const birthdayIntent = /birthday|birth day|জন্মদিন|জন্ম\\s*দিন|jonmodin|jormodin|jonomdin|jonmo\\s*din/i.test(text);
+      const birthdayIntent = /birthday|birth day|জন্মদিন|জন্ম\s*দিন|jonmodin|jormodin|jonomdin|jonmo\s*din/i.test(text);
       const pendingBirthday = hasPendingBirthday(groupJid, senderJid);
       if (pendingBirthday || birthdayIntent) {
         const birthday = parseBirthday(text);
