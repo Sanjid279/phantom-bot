@@ -2,9 +2,9 @@ import qrcode from 'qrcode-terminal';
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers } from 'baileys';
 import pino from 'pino';
 import 'dotenv/config';
-import { recordMessage, markBirthdayPrompt, ensureMember } from './database.js';
+import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday } from './database.js';
 import { handleCommand } from './commands.js';
-import { runBirthdayChecks } from './birthday.js';
+import { runBirthdayChecks, parseBirthday } from './birthday.js';
 
 const OWNER_JID = process.env.OWNER_JID || '';
 const BOT_PHONE_NUMBER = process.env.BOT_PHONE_NUMBER || '';
@@ -88,6 +88,22 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
       recordMessage(groupJid, senderJid, COOLDOWN, !isCommand);
       if (isCommand) {
         await handleCommand(sock, msg, groupJid, senderJid, text, OWNER_JID);
+        continue;
+      }
+
+      // Accept a natural birthday reply only after PHANTOM has asked this member.
+      if (hasPendingBirthday(groupJid, senderJid)) {
+        const birthday = parseBirthday(text);
+        if (birthday) {
+          setBirthday(groupJid, senderJid, birthday);
+          const [month, day] = birthday.split('-').map(Number);
+          const monthName = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' })
+            .format(new Date(Date.UTC(2024, month - 1, day)));
+          await sock.sendMessage(groupJid, {
+            text: `🎂 Birthday saved: ${day} ${monthName}! Thank you 👻`,
+            mentions: [senderJid]
+          }, { quoted: msg });
+        }
       }
     }
   });
