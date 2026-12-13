@@ -86,7 +86,7 @@ async function startBot() {
 });
 
 sock.ev.on('group-participants.update', async ({ id, participants, action }) => {
-    if (action !== 'add' || typeof id !== 'string' || !Array.isArray(participants)) return;
+    if (!['add', 'remove'].includes(action) || typeof id !== 'string' || !Array.isArray(participants)) return;
 
     for (const participant of participants) {
       // Baileys v7 sends participant objects; older versions may send JID strings.
@@ -96,6 +96,20 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
 
       if (typeof jid !== 'string' || !jid.includes('@')) {
         console.error('PHANTOM: Invalid group participant payload:', participant);
+        continue;
+      }
+
+      if (action === 'remove') {
+        try {
+          if (!sameAccount(jid, sock.user?.id)) {
+            await sock.sendMessage(id, {
+              text: `👋 *UNTIL NEXT TIME, @${jid.split('@')[0]}!*\\nThe Inner Circle will keep your place warm. Take care out there. 👻`,
+              mentions: [jid]
+            });
+          }
+        } catch (error) {
+          console.error('PHANTOM: Could not send goodbye message:', error);
+        }
         continue;
       }
 
