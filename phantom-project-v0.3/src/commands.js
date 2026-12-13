@@ -3,7 +3,20 @@ import {
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
-const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
+const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;\n
+const QUICK_COMMANDS = '\\n\\n⚡ *QUICK COMMANDS*\\n/r — Rank · /b — Birthday\\n/le — Leaderboard · /p — Profile · /h — Help';
+
+function sendCommandReply(sock, groupJid, msg, payload) {
+  const text = typeof payload.text === 'string' ? payload.text + QUICK_COMMANDS : payload.text;
+  return sock.sendMessage(groupJid, { ...payload, text });
+}
+
+function sameAccount(a, b) {
+  if (!a || !b) return false;
+  const digits = value => String(value).split('@')[0].split(':')[0].replace(/\\D/g, '');
+  return String(a) === String(b) || (digits(a).length >= 8 && digits(a) === digits(b));
+}
+
 
 function birthdayLabel(monthDay) {
   const [month, day] = monthDay.split('-').map(Number);
@@ -18,10 +31,10 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
   const quoted = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
-  const mention = quoted[0];
+  const mention = quoted[0];\n  const send = payload => sendCommandReply(sock, groupJid, msg, payload);
 
   if (command === '/help') {
-    return sock.sendMessage(groupJid, { text:
+    return send({ text:
 `👻 *ＰＨＡＮＴＯＭ — COMMAND CENTER*
 ━━━━━━━━━━━━━━━━━━
 🏆 */rank* — Check your rank
@@ -39,25 +52,25 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 /p — Profile
 /h — Help
 ━━━━━━━━━━━━━━━━━━
-*Stay active. Earn XP. Own your rank.* 👻` }, { quoted: msg });
+*Stay active. Earn XP. Own your rank.* 👻` });
   }
 
   if (command === '/myid') {
-    return sock.sendMessage(groupJid, { text: `🆔 *YOUR WHATSAPP ID*\n━━━━━━━━━━━━━━━━━━\n${senderJid}\n━━━━━━━━━━━━━━━━━━` }, { quoted: msg });
+    return send({ text: `🆔 *YOUR WHATSAPP ID*\n━━━━━━━━━━━━━━━━━━\n${senderJid}\n━━━━━━━━━━━━━━━━━━` });
   }
 
   if (command === '/birthday') {
     if (!arg) {
       const bday = getBirthday(groupJid, senderJid);
-      return sock.sendMessage(groupJid, { text: bday
+      return send({ text: bday
         ? `🎂 *YOUR BIRTHDAY CARD*\n━━━━━━━━━━━━━━━━━━\n📅 Date: *${birthdayLabel(bday)}*\n✨ Your special day is saved with PHANTOM.\n\nTo update it, use: ` + '`/birthday DD/MM`'
-        : `🎂 *BIRTHDAY SETUP*\n━━━━━━━━━━━━━━━━━━\nYour special day isn't saved yet.\n\nSet it like this: ` + '`/birthday 04/02`' + `\nOr simply reply with a date when PHANTOM asks you. 👻` }, { quoted: msg });
+        : `🎂 *BIRTHDAY SETUP*\n━━━━━━━━━━━━━━━━━━\nYour special day isn't saved yet.\n\nSet it like this: ` + '`/birthday 04/02`' + `\nOr simply reply with a date when PHANTOM asks you. 👻` });
     }
     const parsed = parseBirthday(arg);
-    if (!parsed) return sock.sendMessage(groupJid, { text: `⚠️ *DATE NOT RECOGNIZED*\n━━━━━━━━━━━━━━━━━━\nPlease use *DD/MM* format.\nExample: ` + '`/birthday 14/08`' }, { quoted: msg });
+    if (!parsed) return send({ text: `⚠️ *DATE NOT RECOGNIZED*\n━━━━━━━━━━━━━━━━━━\nPlease use *DD/MM* format.\nExample: ` + '`/birthday 14/08`' });
     setBirthday(groupJid, senderJid, parsed);
     const countdown = formatBirthdayCountdown(parsed);
-    return sock.sendMessage(groupJid, { text:
+    return send({ text:
 `🎉 *BIRTHDAY SAVED — MISSION COMPLETE!*
 ━━━━━━━━━━━━━━━━━━
 🎂 Date: *${birthdayLabel(parsed)}*
@@ -65,41 +78,41 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
    *${countdown.days} days · ${countdown.hours} hours*
    *${countdown.minutes} minutes · ${countdown.seconds} seconds*
 ━━━━━━━━━━━━━━━━━━
-PHANTOM won't miss your day. 👻✨` }, { quoted: msg });
+PHANTOM won't miss your day. 👻✨` });
   }
 
   if (command === '/leaderboard' || command === '/rank') {
-    if (command === '/rank' && mention && senderJid === ownerJid) {
+    if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
       const target = getMember(groupJid, mention);
-      return sock.sendMessage(groupJid, { text: target
+      return send({ text: target
         ? `👤 *MEMBER RANK CARD*\n━━━━━━━━━━━━━━━━━━\n@${mention.split('@')[0]}\n⭐ XP: *${target.xp}*\n⚡ Level: *${levelFor(target.xp)}*`
-        : '🔎 Member data not found.', mentions: [mention] }, { quoted: msg });
+        : '🔎 Member data not found.', mentions: [mention] });
     }
     if (command === '/rank') {
       const own = getMember(groupJid, senderJid);
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
-      return sock.sendMessage(groupJid, { text: own
+      return send({ text: own
         ? `🏆 *YOUR RANK CARD*\n━━━━━━━━━━━━━━━━━━\n🥇 Position: *#${position || '—'}*\n⭐ Experience: *${own.xp} XP*\n⚡ Level: *${levelFor(own.xp)}*\n━━━━━━━━━━━━━━━━━━\nKeep showing up. Your rank is yours to earn. 👻`
-        : '📊 Your rank data is not ready yet. Keep chatting to get started!' }, { quoted: msg });
+        : '📊 Your rank data is not ready yet. Keep chatting to get started!' });
     }
     const top = getLeaderboard(groupJid, 10);
     const medals = ['🥇', '🥈', '🥉'];
     const lines = top.map((m, i) => `${medals[i] || '🔹'} *#${i + 1}*  @${m.user_jid.split('@')[0]}\n      ${m.xp} XP  ·  Level ${levelFor(m.xp)}`);
-    return sock.sendMessage(groupJid, { text:
+    return send({ text:
 `🏆 *ＴＨＥ ＩＮＮＥＲ ＣＩＲＣＬＥ*
 *TOP 10 LEADERBOARD*
 ━━━━━━━━━━━━━━━━━━
 ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
 ━━━━━━━━━━━━━━━━━━
-*Every message counts. Every level tells a story.* 👻`, mentions: top.map(x => x.user_jid) }, { quoted: msg });
+*Every message counts. Every level tells a story.* 👻`, mentions: top.map(x => x.user_jid) });
   }
 
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
-    return sock.sendMessage(groupJid, { text: m
+    return send({ text: m
       ? `🪪 *YOUR PHANTOM PROFILE*\n━━━━━━━━━━━━━━━━━━\n👤 Member: @${senderJid.split('@')[0]}\n⭐ Total XP: *${m.xp}*\n⚡ Current Level: *${levelFor(m.xp)}*\n💬 Messages: *${m.messages}*\n━━━━━━━━━━━━━━━━━━\n*Your presence builds the circle.* 👻`
-      : '🪪 Your profile is still empty. Start chatting and PHANTOM will track your progress!', mentions: [senderJid] }, { quoted: msg });
+      : '🪪 Your profile is still empty. Start chatting and PHANTOM will track your progress!', mentions: [senderJid] });
   }
   return null;
 }
