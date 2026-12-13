@@ -63,7 +63,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `THE INNER CIRCLE-এ স্বাগতম 👻 @${jid.split('@')[0]}!\n\nতোমার জন্মদিন কবে? তারিখটি ৪ ফেব্রুয়ারি অথবা ০৪/০২ এভাবে লিখে জানাও।`,
+          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *When's your birthday?*\nReply with a date like *4 February* or *04/02*.\nLet's make sure PHANTOM never misses your day! 🎉`,
           mentions: [jid]
         });
       } catch (error) {
@@ -97,12 +97,12 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         if (birthday) {
           setBirthday(groupJid, senderJid, birthday);
           const [month, day] = birthday.split('-').map(Number);
-          const monthName = new Intl.DateTimeFormat('bn-BD', { month: 'long', timeZone: 'UTC' })
+          const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' })
             .format(new Date(Date.UTC(2024, month - 1, day)));
-          const bn = value => new Intl.NumberFormat('bn-BD').format(value);
+          const fmt = value => new Intl.NumberFormat('en-GB').format(value);
           const countdown = formatBirthdayCountdown(birthday);
           await sock.sendMessage(groupJid, {
-            text: `🎂 তোমার জন্মদিন ${bn(day)} ${monthName} হিসেবে সংরক্ষণ করা হয়েছে! ধন্যবাদ 👻\n\n🎉 পরবর্তী জন্মদিন আসতে বাকি:\n${bn(countdown.days)} দিন, ${bn(countdown.hours)} ঘণ্টা, ${bn(countdown.minutes)} মিনিট ও ${bn(countdown.seconds)} সেকেন্ড।`,
+            text: `🎉 *BIRTHDAY LOCKED IN!*\n━━━━━━━━━━━━━━━━━━\n🎂 Saved date: *${day} ${monthName}*\n✨ Your special day is now on PHANTOM's radar.\n\n⏳ *Countdown to your next birthday*\n*${fmt(countdown.days)} days · ${fmt(countdown.hours)} hours*\n*${fmt(countdown.minutes)} minutes · ${fmt(countdown.seconds)} seconds*\n━━━━━━━━━━━━━━━━━━\nThe celebration is already waiting for you. 👻🎈`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
