@@ -14,7 +14,7 @@ function birthdayLabel(monthDay) {
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
   const [typedCommand, ...rest] = body.split(/\s+/);
-  const aliases = { '/b': '/birthday', '/bi': '/birthday', '/ra': '/rank', '/le': '/leaderboard', '/pr': '/profile' };
+  const aliases = { '/b': '/birthday', '/bi': '/birthday', '/r': '/rank', '/ra': '/rank', '/le': '/leaderboard', '/p': '/profile', '/pr': '/profile', '/h': '/help' };
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
   const quoted = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
