@@ -13,7 +13,7 @@ function birthdayLabel(monthDay) {
 
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
-  const [typedCommand, ...rest] = body.split(/\\s+/);
+  const [typedCommand, ...rest] = body.split(/\s+/);
   const aliases = { '/b': '/birthday', '/bi': '/birthday', '/ra': '/rank', '/le': '/leaderboard', '/pr': '/profile' };
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
@@ -42,7 +42,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   }
 
   if (command === '/myid') {
-    return sock.sendMessage(groupJid, { text: `🆔 *YOUR WHATSAPP ID*\n\\` + senderJid + `\\`\n━━━━━━━━━━━━━━━━━━` }, { quoted: msg });
+    return sock.sendMessage(groupJid, { text: `🆔 *YOUR WHATSAPP ID*\n━━━━━━━━━━━━━━━━━━\n${senderJid}\n━━━━━━━━━━━━━━━━━━` }, { quoted: msg });
   }
 
   if (command === '/birthday') {
