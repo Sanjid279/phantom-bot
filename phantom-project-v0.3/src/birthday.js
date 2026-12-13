@@ -33,7 +33,7 @@ export function parseBirthday(text) {
     const afterMonth = new RegExp('(?:^|\\b)(' + monthPattern + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=\\b|\\s|$)', 'i');
     const named = s.match(beforeMonth) || s.match(afterMonth);
     if (!named) return null;
-    if (/^\\d/.test(named[1])) {
+    if (/^\d/.test(named[1])) {
       day = Number(named[1]);
       month = monthNames[named[2]];
     } else {
