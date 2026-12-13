@@ -62,7 +62,7 @@ function birthdayCountdown(monthDay) {
 export async function runBirthdayChecks(sock) {
   for (const row of getUnansweredBirthdayPrompts()) {
     await sock.sendMessage(row.group_jid, {
-      text: `@${row.user_jid.split('@')[0]} tomar birthday ta ekhono paini 😅 Date ta DD/MM format-e bolo.`,
+      text: `@${row.user_jid.split('@')[0]} তোমার জন্মদিনের তারিখ এখনো পাইনি 😅 দয়া করে DD/MM ফরম্যাটে জানাও।`,
       mentions: [row.user_jid]
     });
     markBirthdayReminded(row.group_jid, row.user_jid);
@@ -73,8 +73,8 @@ export async function runBirthdayChecks(sock) {
     if (![7, 1, 0].includes(days)) continue;
     if (hasBirthdayNotification(row.group_jid, row.user_jid, year, days)) continue;
 
-    const note = days === 0 ? '🎂 Aj tomar birthday! Happy Birthday!' :
-      `🎉 Tomar birthday ar ${days} din baki!`;
+    const note = days === 0 ? '🎂 আজ তোমার জন্মদিন! শুভ জন্মদিন! 🎉' :
+      `🎉 তোমার জন্মদিন আসতে আর ${days} দিন বাকি!`;
     await sock.sendMessage(row.group_jid, {
       text: `@${row.user_jid.split('@')[0]} ${note}`,
       mentions: [row.user_jid]
