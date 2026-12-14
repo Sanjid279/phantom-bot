@@ -37,6 +37,29 @@ function botNumberFrom(jid) {
   return String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 }
 
+export function isReplyToBot(msg, botJids) {
+  const context =
+    msg.message?.extendedTextMessage?.contextInfo ||
+    msg.message?.imageMessage?.contextInfo ||
+    msg.message?.videoMessage?.contextInfo ||
+    msg.message?.documentMessage?.contextInfo ||
+    {};
+  const identities = (Array.isArray(botJids) ? botJids : [botJids])
+    .filter(Boolean)
+    .map(jid => ({
+      raw: String(jid).split(':')[0],
+      number: botNumberFrom(jid)
+    }));
+  const participant = context.participant;
+  if (!participant) return false;
+  const raw = String(participant).split(':')[0];
+  const number = botNumberFrom(participant);
+  return identities.some(identity =>
+    raw === identity.raw ||
+    (number && identity.number && number === identity.number)
+  );
+}
+
 export function isAIRequest(msg, text, botJids) {
   const context =
     msg.message?.extendedTextMessage?.contextInfo ||
@@ -88,7 +111,7 @@ export function shouldAIJoinConversation(groupJid, text) {
   return true;
 }
 
-export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct = true } = {}) {
+export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct = true, replyToBot = false } = {}) {
   if (!API_KEY) {
     console.error('HUJUR AI: GEMINI_API_KEY is not configured.');
     return;
@@ -96,7 +119,7 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
 
   const now = Date.now();
   const cooldownKey = groupJid + ':' + senderJid;
-  if (direct) {
+  if (direct && !replyToBot) {
     const lastUsed = cooldowns.get(cooldownKey) || 0;
     if (now - lastUsed < COOLDOWN_MS) return;
     cooldowns.set(cooldownKey, now);
