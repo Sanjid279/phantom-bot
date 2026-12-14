@@ -6,6 +6,8 @@ const histories = new Map();
 const cooldowns = new Map();
 const groupCooldowns = new Map();
 const groupContexts = new Map();
+const recentBotMessageIds = new Map();
+const BOT_REPLY_WINDOW_MS = 10 * 60_000;
 const COOLDOWN_MS = 15_000;
 const GROUP_COOLDOWN_MS = 45_000;
 const MAX_HISTORY_MESSAGES = 10;
@@ -37,36 +39,55 @@ function botNumberFrom(jid) {
   return String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 }
 
+function getContextInfo(msg) {
+  const queue = [msg?.message];
+  const seen = new Set();
+  while (queue.length) {
+    const node = queue.shift();
+    if (!node || typeof node !== 'object' || seen.has(node)) continue;
+    seen.add(node);
+    if (node.contextInfo) return node.contextInfo;
+    for (const [key, value] of Object.entries(node)) {
+      if (key === 'contextInfo' || !value || typeof value !== 'object') continue;
+      if (key === 'message' || key.endsWith('Message') || key === 'ephemeralMessage' || key === 'viewOnceMessage' || key === 'viewOnceMessageV2') {
+        queue.push(value);
+      }
+    }
+  }
+  return {};
+}
+
+export function rememberBotMessage(messageId) {
+  if (!messageId) return;
+  recentBotMessageIds.set(String(messageId), Date.now());
+  for (const [id, at] of recentBotMessageIds) {
+    if (Date.now() - at > BOT_REPLY_WINDOW_MS) recentBotMessageIds.delete(id);
+  }
+}
+
 export function isReplyToBot(msg, botJids) {
-  const context =
-    msg.message?.extendedTextMessage?.contextInfo ||
-    msg.message?.imageMessage?.contextInfo ||
-    msg.message?.videoMessage?.contextInfo ||
-    msg.message?.documentMessage?.contextInfo ||
-    {};
+  const context = getContextInfo(msg);
   const identities = (Array.isArray(botJids) ? botJids : [botJids])
     .filter(Boolean)
     .map(jid => ({
       raw: String(jid).split(':')[0],
       number: botNumberFrom(jid)
     }));
-  const participant = context.participant;
-  if (!participant) return false;
-  const raw = String(participant).split(':')[0];
+  const participant = context.participant || context.remoteJid;
+  const raw = participant ? String(participant).split(':')[0] : '';
   const number = botNumberFrom(participant);
-  return identities.some(identity =>
+  const identityMatch = identities.some(identity =>
     raw === identity.raw ||
     (number && identity.number && number === identity.number)
   );
+  const stanzaId = context.stanzaId && String(context.stanzaId);
+  const sentMessageMatch = stanzaId && recentBotMessageIds.has(stanzaId);
+  if (sentMessageMatch) rememberBotMessage(stanzaId);
+  return Boolean(identityMatch || sentMessageMatch);
 }
 
 export function isAIRequest(msg, text, botJids) {
-  const context =
-    msg.message?.extendedTextMessage?.contextInfo ||
-    msg.message?.imageMessage?.contextInfo ||
-    msg.message?.videoMessage?.contextInfo ||
-    msg.message?.documentMessage?.contextInfo ||
-    {};
+  const context = getContextInfo(msg);
   const identities = (Array.isArray(botJids) ? botJids : [botJids])
     .filter(Boolean)
     .map(jid => ({
@@ -212,7 +233,8 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
   ].slice(-MAX_HISTORY_MESSAGES));
 
   try {
-    await sock.sendMessage(groupJid, { text: answer }, direct ? { quoted: msg } : undefined);
+    const sent = await sock.sendMessage(groupJid, { text: answer }, direct ? { quoted: msg } : undefined);
+    if (sent?.key?.id) rememberBotMessage(sent.key.id);
   } catch (error) {
     console.error('HUJUR AI generated a reply but WhatsApp delivery failed:', error.message);
   }
