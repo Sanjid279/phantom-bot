@@ -99,7 +99,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 🎂 */birthday DD/MM* — Set your birthday
 🎁 */daily* — Claim daily XP reward
 🏅 */achievements* — View unlocked badges\n🧠 */quiz* — Start a group quiz
-🔒 */lock* — Admin-only group mode\n🔓 */unlock* — Open group chat\n🆔 */myid* — Show your WhatsApp ID
+🔒 */lock* — Admin-only group mode\n🔓 */unlock* — Open group chat\n📊 */summary* — Group activity\n📊 */poll* — Create a poll\n🚫 */badword* — Language filter\n💬 */addreply* — Custom auto-reply\n🏵️ */badge* — Owner custom badge\n🆔 */myid* — Show your WhatsApp ID
 
 ⚡ *QUICK ALIASES*
 /b — Birthday
