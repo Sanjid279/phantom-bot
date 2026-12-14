@@ -1,5 +1,5 @@
 import {
-  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings, resetMemberWarnings, getGroupRules, setGroupRules
+  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings, resetMemberWarnings, getGroupRules, setGroupRules, getGroupStats
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
@@ -135,6 +135,19 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
   }
 
 
+
+
+  if (command === '/stats') {
+    const stats = getGroupStats(groupJid);
+    const fmt = value => new Intl.NumberFormat('bn-BD').format(value || 0);
+    return send({ text: `📊 *HUJUR GROUP STATS*
+━━━━━━━━━━━━━━━━━━
+👥 মোট Tracked Member: *${fmt(stats.totalMembers)}*
+💬 মোট Message: *${fmt(stats.totalMessages)}*
+🔥 Active Member: *${fmt(stats.activeMembers)}*
+━━━━━━━━━━━━━━━━━━
+*গ্রুপের Activity HUJUR হিসাব রাখছে!* 👻` });
+  }
 
   if (command === '/rules') {
     const rules = getGroupRules(groupJid);
