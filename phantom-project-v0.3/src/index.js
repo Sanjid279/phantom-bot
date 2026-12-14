@@ -102,8 +102,8 @@ async function startBot() {
       for (const group of getActivityGroups()) {
         try {
           const stats = getGroupActivitySummary(group, 24);
-          const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\\n');
-          await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*\\n━━━━━━━━━━━━━━━━━━\\n💬 Messages: *${stats.messages}*\\n👥 Active members: *${stats.members}*\\n🔥 Most active:\\n${top || 'আজ Activity কম ছিল।'}\\n━━━━━━━━━━━━━━━━━━\\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });
+          const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\n');
+          await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*\n━━━━━━━━━━━━━━━━━━\n💬 Messages: *${stats.messages}*\n👥 Active members: *${stats.members}*\n🔥 Most active:\n${top || 'আজ Activity কম ছিল।'}\n━━━━━━━━━━━━━━━━━━\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });
         } catch (error) { console.error('HUJUR daily summary failed:', group, error); }
       }
     }, 60 * 1000);
@@ -289,7 +289,7 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
           try { await sock.sendMessage(groupJid, { delete: msg.key }); } catch (error) {
             console.error('HUJUR: Could not delete filtered message:', error);
           }
-          await sock.sendMessage(groupJid, { text: '🚫 *LANGUAGE FILTER*\\nগ্রুপের ভাষার নিয়ম মেনে কথা বলো। এই মেসেজটি সরানো হয়েছে। 👻', mentions: [senderJid] }, { quoted: msg });
+          await sock.sendMessage(groupJid, { text: '🚫 *LANGUAGE FILTER*\nগ্রুপের ভাষার নিয়ম মেনে কথা বলো। এই মেসেজটি সরানো হয়েছে। 👻', mentions: [senderJid] }, { quoted: msg });
           continue;
         }
       }
