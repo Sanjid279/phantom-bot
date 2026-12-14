@@ -25,13 +25,25 @@ function sameAccount(a, b) {
   return String(a) === String(b) || (digits(a).length >= 8 && digits(a) === digits(b));
 }
 
+const groupAdminCache = new Map();
+const GROUP_ADMIN_CACHE_MS = 15_000;
+
 async function isGroupAdmin(sock, groupJid, senderJid) {
-  const metadata = await sock.groupMetadata(groupJid);
-  const member = metadata.participants.find(p =>
-    p.id === senderJid || p.jid === senderJid || p.phoneNumber === senderJid ||
-    sameAccount(p.id, senderJid) || sameAccount(p.jid, senderJid) || sameAccount(p.phoneNumber, senderJid)
-  );
-  return Boolean(member && (member.admin === 'admin' || member.admin === 'superadmin'));
+  const now = Date.now();
+  let cached = groupAdminCache.get(groupJid);
+  if (!cached || now - cached.at >= GROUP_ADMIN_CACHE_MS) {
+    const metadata = await sock.groupMetadata(groupJid);
+    cached = {
+      at: now,
+      participants: metadata.participants.map(p => ({
+        ids: [p.id, p.jid, p.phoneNumber].filter(Boolean),
+        admin: p.admin === 'admin' || p.admin === 'superadmin'
+      }))
+    };
+    groupAdminCache.set(groupJid, cached);
+  }
+  const member = cached.participants.find(p => p.ids.some(id => sameAccount(id, senderJid)));
+  return Boolean(member?.admin);
 }
 
 const LINK_WARNINGS = {
