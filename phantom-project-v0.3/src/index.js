@@ -134,7 +134,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *When's your birthday?*\nReply with a date like *4 February* or *04/02*.\nLet's make sure PHANTOM never misses your day! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/d — Daily\n/a — Achievements\n/h — Help`,
+          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *তোমার জন্মদিন কবে?*\n*৪ ফেব্রুয়ারি* অথবা *০৪/০২* এভাবে তারিখ লিখে জানাও।\nPHANTOM তোমার বিশেষ দিনটি মনে রাখবে! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/d — Daily\n/a — Achievements\n/h — Help`,
           mentions: [jid]
         });
       } catch (error) {
@@ -226,28 +226,28 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         if (birthday) {
           setBirthday(groupJid, senderJid, birthday);
           const [month, day] = birthday.split('-').map(Number);
-          const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' })
+          const monthName = new Intl.DateTimeFormat('bn-BD', { month: 'long', timeZone: 'UTC' })
             .format(new Date(Date.UTC(2024, month - 1, day)));
-          const fmt = value => new Intl.NumberFormat('en-GB').format(value);
+          const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
           const countdown = formatBirthdayCountdown(birthday);
           await sock.sendMessage(groupJid, {
-            text: `🎉 *BIRTHDAY LOCKED IN!*
+            text: \`🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*
 ━━━━━━━━━━━━━━━━━━
-🎂 Saved date: *${day} ${monthName}*
-✨ Your special day is now on PHANTOM's radar.
+🎂 জন্মদিন: *\${day} \${monthName}*
+✨ তোমার বিশেষ দিনটি PHANTOM মনে রাখবে।
 
-⏳ *Countdown to your next birthday*
-*${fmt(countdown.days)} days · ${fmt(countdown.hours)} hours*
-*${fmt(countdown.minutes)} minutes · ${fmt(countdown.seconds)} seconds*
+⏳ *পরের জন্মদিন বাকি*
+*\${fmt(countdown.days)} দিন · \${fmt(countdown.hours)} ঘণ্টা*
+*\${fmt(countdown.minutes)} মিনিট · \${fmt(countdown.seconds)} সেকেন্ড*
 ━━━━━━━━━━━━━━━━━━
-The celebration is already waiting for you. 👻🎈`,
+উদযাপনের প্রস্তুতি শুরু হয়ে গেল! 👻🎈\`,
             mentions: [senderJid]
           }, { quoted: msg });
         } else if (birthdayIntent) {
           await sock.sendMessage(groupJid, {
-            text: `🎂 I got your birthday message, but couldn't read the date. 😅
-Try: *4 February* or *04/02*.
-You can also type: */birthday 04/02* 👻`,
+            text: \`🎂 জন্মদিনের কথা বুঝেছি, কিন্তু তারিখটা বুঝতে পারিনি। 😅
+*৪ ফেব্রুয়ারি* অথবা *০৪/০২* এভাবে লিখে দাও।
+চাইলে */birthday 04/02* লিখতেও পারো। 👻\`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
