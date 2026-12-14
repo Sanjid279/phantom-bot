@@ -167,7 +167,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
           text: `💚🌿🍀🌿💚\n╭━━━〔 🍀 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮
-│ 🩵 @${jid.split('@')[0]}
+│ 💚 @${jid.split('@')[0]}
 │
 │ Before joining the chaos, give us a little intro! ✨
 │
