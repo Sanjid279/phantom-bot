@@ -2,7 +2,7 @@ import qrcode from 'qrcode-terminal';
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers } from 'baileys';
 import pino from 'pino';
 import 'dotenv/config';
-import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, setIntro, addLinkWarning, getBadWords, getCustomReplies, logGroupActivity, getActivityGroups, getGroupActivitySummary } from './database.js';
+import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, setIntro, addLinkWarning, getBadWords, getCustomReplies, logGroupActivity, getActivityGroups, getGroupActivitySummary, claimGroupSummary } from './database.js';
 import { handleCommand, detectNaturalCommand, handleQuizAnswer } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
 import { isAIRequest, isReplyToBot, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
@@ -113,6 +113,8 @@ async function startBot() {
       lastSummaryDate = dateKey;
       for (const group of getActivityGroups()) {
         try {
+          // Persist the daily send marker so a bot restart cannot resend the summary.
+          if (!claimGroupSummary(group, dateKey)) continue;
           const stats = getGroupActivitySummary(group, 24);
           const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\n');
           await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*\n━━━━━━━━━━━━━━━━━━\n💬 Messages: *${stats.messages}*\n👥 Active members: *${stats.members}*\n🔥 Most active:\n${top || 'আজ Activity কম ছিল।'}\n━━━━━━━━━━━━━━━━━━\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });
