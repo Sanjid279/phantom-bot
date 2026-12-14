@@ -412,6 +412,7 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
     const member = getMember(groupJid, senderJid);
     const xp = member?.xp || 0;
     const messages = member?.messages || 0;
+    const customBadges = getMemberBadges(groupJid, senderJid);
     const badges = [
       { name: 'First Steps', detail: '10 messages', unlocked: messages >= 10 },
       { name: 'Active Soul', detail: '100 messages', unlocked: messages >= 100 },
