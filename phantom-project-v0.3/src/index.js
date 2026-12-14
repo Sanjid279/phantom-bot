@@ -7,6 +7,7 @@ import { handleCommand, detectNaturalCommand, handleQuizAnswer } from './command
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
 import { isAIRequest, isReplyToBot, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
 import { findCustomReply } from './community.js';
+import { welcomeCard, goodbyeCard, summaryCard } from './cards.js';
 
 const OWNER_JID = process.env.OWNER_JID || '';
 const BOT_PHONE_NUMBER = process.env.BOT_PHONE_NUMBER || '';
@@ -117,7 +118,7 @@ async function startBot() {
           if (!claimGroupSummary(group, dateKey)) continue;
           const stats = getGroupActivitySummary(group, 24);
           const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\n');
-          await sock.sendMessage(group, { text: `🩵🔹📊🔹🩵\n╭━━〔 🫧 𝐃𝐀𝐈𝐋𝐘 𝐆𝐑𝐎𝐔𝐏 𝐒𝐔𝐌𝐌𝐀𝐑𝐘 〕━━╮\n│ 💬 Messages: *${stats.messages}*\n│ 👥 Active members: *${stats.members}*\n│ 🔥 Most active:\n${top || 'আজ Activity কম ছিল।'}\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ!\n🩵🔹━━━━━━━━━━━━🔹🩵`, mentions: stats.top.map(item => item.user_jid) });
+          await sock.sendMessage(group, { text: summaryCard({ messages: stats.messages, members: stats.members, top: top || '🩵┃ আজ Activity কম ছিল। ┃🩵' }) + '\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ!', mentions: stats.top.map(item => item.user_jid) });
         } catch (error) { console.error('HUJUR daily summary failed:', group, error); }
       }
     }, 60 * 1000);
@@ -152,7 +153,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         try {
           if (!sameAccount(jid, sock.user?.id)) {
             await sock.sendMessage(id, {
-              text: `╭━━━〔 🫧 𝐔𝐍𝐓𝐈𝐋 𝐍𝐄𝐗𝐓 𝐓𝐈𝐌𝐄 〕━━━╮\n│ 💚 @${jid.split('@')[0]} গ্রুপ ছেড়ে গেছে।\n│ The Inner Circle will keep your place warm.\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`,
+              text: goodbyeCard({ tag: jid.split('@')[0] }),
               mentions: [jid]
             });
           }
@@ -166,21 +167,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `💚🌿🍀🌿💚\n╭━━━〔 🍀 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮
-│ 💚 @${jid.split('@')[0]}
-│
-│ Before joining the chaos, give us a little intro! ✨
-│
-│ ✎ *এই মেসেজের Reply দিয়ে লিখো:*
-│ 🍀 𝐍𝐚𝐦𝐞:
-│ 🌿 𝐇𝐨𝐦𝐞:
-│ 💚 𝐀𝐠𝐞:
-│ 🍃 𝐒𝐭𝐮𝐝𝐲:
-│ 𝐁𝐢𝐫𝐭𝐡𝐝𝐚𝐲: 15 February
-│
-│ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করবে।
-│ পরে এই মেসেজের Reply দিয়েই আপডেট করতে পারবে।
-╰━━━━━━ 💚 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💚 ━━━━━━╯`,
+          text: welcomeCard({ tag: jid.split('@')[0], introPrompt: true }),
           mentions: [jid]
         });
       } catch (error) {
