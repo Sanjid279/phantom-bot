@@ -104,25 +104,18 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   if (command === '/birthday') {
     if (!arg) {
       const bday = getBirthday(groupJid, senderJid);
-      return send({ text: bday
-        ? \`🎂 *তোমার জন্মদিনের তথ্য*\n━━━━━━━━━━━━━━━━━━\n📅 জন্মদিন: *\${birthdayLabel(bday)}*\n✨ তোমার বিশেষ দিনটি PHANTOM-এর কাছে সংরক্ষিত আছে।\n\nপরিবর্তন করতে লিখো: \` + '\`/birthday DD/MM\`'
-        : \`🎂 *জন্মদিন সেটআপ*\n━━━━━━━━━━━━━━━━━━\nতোমার জন্মদিন এখনো সংরক্ষণ করা হয়নি।\n\nএভাবে তারিখ দাও: \` + '\`/birthday 04/02\`' + \`\nঅথবা PHANTOM-কে শুধু জন্মদিনের তারিখ বললেই হবে। 👻\` });
+      const message = bday
+        ? '🎂 *তোমার জন্মদিনের তথ্য*\\n━━━━━━━━━━━━━━━━━━\\n📅 জন্মদিন: *' + birthdayLabel(bday) + '*\\n✨ তোমার বিশেষ দিনটি PHANTOM-এর কাছে সংরক্ষিত আছে।\\n\\nপরিবর্তন করতে লিখো: /birthday DD/MM'
+        : '🎂 *জন্মদিন সেটআপ*\\n━━━━━━━━━━━━━━━━━━\\nতোমার জন্মদিন এখনো সংরক্ষণ করা হয়নি।\\n\\nএভাবে তারিখ দাও: /birthday 04/02\\nঅথবা PHANTOM-কে শুধু জন্মদিনের তারিখ বললেই হবে। 👻';
+      return send({ text: message });
     }
     const parsed = parseBirthday(arg);
-    if (!parsed) return send({ text: \`⚠️ *তারিখ বুঝতে পারিনি*\n━━━━━━━━━━━━━━━━━━\nদিন/মাস (DD/MM) ফরম্যাটে তারিখ দাও।\nউদাহরণ: \` + '\`/birthday 14/08\`' });
+    if (!parsed) return send({ text: '⚠️ *তারিখ বুঝতে পারিনি*\\n━━━━━━━━━━━━━━━━━━\\nদিন/মাস (DD/MM) ফরম্যাটে তারিখ দাও।\\nউদাহরণ: /birthday 14/08' });
     setBirthday(groupJid, senderJid, parsed);
     const countdown = formatBirthdayCountdown(parsed);
     return send({ text:
-\`🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*
-━━━━━━━━━━━━━━━━━━
-🎂 তারিখ: *\${birthdayLabel(parsed)}*
-⏳ পরের জন্মদিন বাকি:
-   *\${countdown.days} দিন · \${countdown.hours} ঘণ্টা*
-   *\${countdown.minutes} মিনিট · \${countdown.seconds} সেকেন্ড*
-━━━━━━━━━━━━━━━━━━
-তোমার বিশেষ দিন PHANTOM মনে রাখবে। 👻✨\` });
+      '🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*\\n━━━━━━━━━━━━━━━━━━\\n🎂 তারিখ: *' + birthdayLabel(parsed) + '*\\n⏳ পরের জন্মদিন বাকি:\\n*' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\\n*' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\\n━━━━━━━━━━━━━━━━━━\\nতোমার বিশেষ দিন PHANTOM মনে রাখবে। 👻✨' });
   }
-
   if (command === '/leaderboard' || command === '/rank') {
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
       const target = getMember(groupJid, mention);
