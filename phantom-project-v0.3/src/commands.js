@@ -71,13 +71,13 @@ export async function handleQuizAnswer(sock, msg, groupJid, senderJid, text) {
   const answer = normalizeQuizAnswer(text);
   if (!quiz.answers.some(item => normalizeQuizAnswer(item) === answer)) {
     await sock.sendMessage(groupJid, {
-      text: '❌ উত্তরটি সঠিক হয়নি! আবার চেষ্টা করো। 👻'
+      text: '╭━━〔 ❌ 𝐍𝐎𝐓 𝐐𝐔𝐈𝐓𝐄! 〕━━╮\n│ উত্তরটি সঠিক হয়নি। আবার চেষ্টা করো!\n╰━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━╯'
     }, { quoted: msg });
     return true;
   }
   activeQuizzes.delete(groupJid);
   await sock.sendMessage(groupJid, {
-    text: `🎉 সঠিক উত্তর! @${senderJid.split('@')[0]} জিতেছে!\n🏆 উত্তর: *${quiz.answers[0]}*\nআবার খেলতে /quiz লেখো। 👻`,
+    text: `╭━━━〔 🏆 𝐐𝐔𝐈𝐙 𝐖𝐈𝐍𝐍𝐄𝐑 〕━━━╮\n│ 🎉 @${senderJid.split('@')[0]} জিতেছে!\n│ ✨ সঠিক উত্তর: *${quiz.answers[0]}*\n╰━━━━━━━━━━━━━━━━━━━━╯\n       𓆩 𝐇𝐔𝐉𝐔𝐑 · 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 𓆪`,
     mentions: [senderJid]
   }, { quoted: msg });
   return true;
@@ -125,7 +125,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     }
     const item = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
     activeQuizzes.set(groupJid, { ...item, startedAt: Date.now() });
-    return send({ text: `🧠 *HUJUR QUICK QUIZ*\n❓ ${item.question}\n⏳ সময়: ৬০ সেকেন্ড\nযে আগে সঠিক উত্তর দেবে, সে জিতবে! 👻` });
+    return send({ text: `╭━━━〔 🟣 𝐇𝐔𝐉𝐔𝐑 𝐐𝐔𝐈𝐙 〕━━━╮\n│\n│ ❓ *${item.question}*\n│\n│ ⏳ সময়: ৬০ সেকেন্ড\n│ 🏆 যে আগে সঠিক উত্তর দেবে, সে জিতবে!\n│\n╰━━━━━━ ✦ 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 ✦ ━━━━━━╯` });
   }
 
   if (command === '/badword') {
