@@ -89,7 +89,15 @@ async function startBot() {
     console.log('HUJUR connected successfully.');
     if (birthdayInterval) clearInterval(birthdayInterval);\n    if (summaryInterval) clearInterval(summaryInterval);
     runBirthdayChecks(sock).catch(error => console.error('HUJUR birthday check failed:', error));
-    birthdayInterval = setInterval(() => runBirthdayChecks(sock).catch(console.error), 60 * 60 * 1000);\n    summaryInterval = setInterval(async () => {\n      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());\n      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));\n      const dateKey = values.year + '-' + values.month + '-' + values.day;\n      if (values.hour !== '22' || lastSummaryDate === dateKey) return;\n      lastSummaryDate = dateKey;\n      for (const group of getActivityGroups()) {\n        try {\n          const stats = getGroupActivitySummary(group, 24);\n          const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\\n');\n          await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*\\n━━━━━━━━━━━━━━━━━━\\n💬 Messages: *${stats.messages}*\\n👥 Active members: *${stats.members}*\\n🔥 Most active:\\n${top || 'আজ Activity কম ছিল।'}\\n━━━━━━━━━━━━━━━━━━\\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });\n        } catch (error) { console.error('HUJUR daily summary failed:', group, error); }\n      }\n    }, 60 * 1000);
+    birthdayInterval = setInterval(() => runBirthdayChecks(sock).catch(console.error), 60 * 60 * 1000);\n    summaryInterval = setInterval(async () => {\n      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());\n      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));\n      const dateKey = values.year + '-' + values.month + '-' + values.day;\n      if (values.hour !== '22' || lastSummaryDate === dateKey) return;\n      lastSummaryDate = dateKey;\n      for (const group of getActivityGroups()) {\n        try {\n          const stats = getGroupActivitySummary(group, 24);\n          const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('
+');\n          await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*
+━━━━━━━━━━━━━━━━━━
+💬 Messages: *${stats.messages}*
+👥 Active members: *${stats.members}*
+🔥 Most active:
+${top || 'আজ Activity কম ছিল।'}
+━━━━━━━━━━━━━━━━━━
+আজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });\n        } catch (error) { console.error('HUJUR daily summary failed:', group, error); }\n      }\n    }, 60 * 1000);
   }
 
   if (connection === 'close') {
@@ -271,7 +279,8 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
           try { await sock.sendMessage(groupJid, { delete: msg.key }); } catch (error) {
             console.error('HUJUR: Could not delete filtered message:', error);
           }
-          await sock.sendMessage(groupJid, { text: '🚫 *LANGUAGE FILTER*\\nগ্রুপের ভাষার নিয়ম মেনে কথা বলো। এই মেসেজটি সরানো হয়েছে। 👻', mentions: [senderJid] }, { quoted: msg });
+          await sock.sendMessage(groupJid, { text: '🚫 *LANGUAGE FILTER*
+গ্রুপের ভাষার নিয়ম মেনে কথা বলো। এই মেসেজটি সরানো হয়েছে। 👻', mentions: [senderJid] }, { quoted: msg });
           continue;
         }
       }
@@ -301,7 +310,8 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
               try {
                 await sock.groupParticipantsUpdate(groupJid, [senderJid], 'remove');
                 await sock.sendMessage(groupJid, {
-                  text: '👢 *LINK RULE: MEMBER REMOVED*\\nতিনবার সতর্ক করার পরও লিংক শেয়ার করায় সদস্যটিকে গ্রুপ থেকে সরানো হয়েছে।'
+                  text: '👢 *LINK RULE: MEMBER REMOVED*
+তিনবার সতর্ক করার পরও লিংক শেয়ার করায় সদস্যটিকে গ্রুপ থেকে সরানো হয়েছে।'
                 });
               } catch (kickError) {
                 console.error('HUJUR: Could not remove link violator. Check bot admin permissions and WhatsApp group role hierarchy:', kickError);
