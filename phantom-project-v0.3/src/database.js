@@ -94,6 +94,11 @@ CREATE TABLE IF NOT EXISTS group_activity_log (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_group_activity_time ON group_activity_log(group_jid, created_at);
+CREATE TABLE IF NOT EXISTS group_summary_sent (
+  group_jid TEXT NOT NULL,
+  summary_date TEXT NOT NULL,
+  PRIMARY KEY (group_jid, summary_date)
+);
 
 CREATE TABLE IF NOT EXISTS birthday_notifications (
   group_jid TEXT NOT NULL,
@@ -399,4 +404,11 @@ export function getGroupActivitySummary(groupJid, hours = 24) {
 
 export function getActivityGroups() {
   return db.prepare('SELECT DISTINCT group_jid FROM group_activity_log').all().map(row => row.group_jid);
+}
+
+export function claimGroupSummary(groupJid, summaryDate) {
+  const result = db.prepare(
+    'INSERT OR IGNORE INTO group_summary_sent (group_jid, summary_date) VALUES (?, ?)'
+  ).run(groupJid, summaryDate);
+  return result.changes === 1;
 }
