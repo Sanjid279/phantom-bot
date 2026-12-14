@@ -420,7 +420,7 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
   if (command === '/daily') {
     const result = claimDailyReward(groupJid, senderJid);
     return send({ text: result.claimed
-      ? `🎁 *DAILY REWARD CLAIMED!*\n━━━━━━━━━━━━━━━━━━\n⭐ Reward: *+${result.reward} XP*\n🔥 Current streak: *${result.streak} day(s)*\n🏆 Total XP: *${result.xp}*\n━━━━━━━━━━━━━━━━━━\nCome back tomorrow to keep your streak alive! 👻`
+      ? `💛🎁🌟 *DAILY REWARD CLAIMED!*\n💛━━━━━━━━━━━━━━━━💛\n🌟 Reward: *+${result.reward} XP*\n🔥 Current streak: *${result.streak} day(s)*\n👑 Total XP: *${result.xp}*\n━━━━━━━━━━━━━━━━━━\nCome back tomorrow to keep your streak alive! 👻`
       : `⏳ *ALREADY CLAIMED!*\n━━━━━━━━━━━━━━━━━━\nYour daily reward is already collected.\n🔥 Current streak: *${result.streak} day(s)*\n⭐ Total XP: *${result.xp}*\nCome back after midnight (Dhaka time). 👻` });
   }
 
@@ -439,13 +439,13 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
     ];
     const lines = [...customBadges.map(name => `🏵️ *${name}* — Custom Badge`), ...badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`)];
     const unlocked = badges.filter(badge => badge.unlocked).length;
-    return send({ text: `╭━━━〔 🦋 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒 〕━━━╮\n${lines.join('\n')}\n╰━━━━━━ 🫧 𝐇𝐔𝐉𝐔𝐑 🫧 ━━━━━━╯\n🩵 Unlocked: *${unlocked}/${badges.length}*\n      ✦ *HUJUR HONOURS YOU*`, mentions: [senderJid] });
+    return send({ text: `💜🪻✨🪻💜\\n╭━━━〔 🪻 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒 〕━━━╮\n${lines.join('\n')}\n╰━━━━━━ 💜 𝐇𝐔𝐉𝐔𝐑 💜 ━━━━━━╯\n💜 Unlocked: *${unlocked}/${badges.length}*\n      ✦ *HUJUR HONOURS YOU*\\n💜🪻━━━━━━━━━━━━🪻💜`, mentions: [senderJid] });
   }
 
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
     return send({ text: m
-      ? `╭━━━〔 🫧 𝐌𝐄𝐌𝐁𝐄𝐑 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 〕━━━╮\n│\n│ 👤 @${senderJid.split('@')[0]}\n│ 𓆩🩵𓆪 𝐌𝐄𝐌𝐁𝐄𝐑 · 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄\n│\n│ 🫐 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${m.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(m.xp)}*\n│ 💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒: *${m.messages}*\n│\n╰━━━━━━ 🩵 𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`
+      ? `╭━━━〔 🩵 𝐌𝐄𝐌𝐁𝐄𝐑 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 〕━━━╮\n│\n│ 👤 @${senderJid.split('@')[0]}\n│ 𓆩🩵𓆪 𝐌𝐄𝐌𝐁𝐄𝐑 · 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄\n│\n│ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${m.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(m.xp)}*\n│ 💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒: *${m.messages}*\n│\n╰━━━━━━ 🩵 𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`
       : '🪪 Your profile is still empty. Start chatting and HUJUR will track your progress!', mentions: [senderJid] });
   }
   return null;
