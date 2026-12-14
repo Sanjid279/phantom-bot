@@ -128,7 +128,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     if (!allowed) return send({ text: '⛔ শুধু Group Admin বা Owner Bad Words Filter পরিবর্তন করতে পারবে।' });
     const [action, ...wordParts] = arg.split(/\\s+/);
     const word = wordParts.join(' ').trim();
-    if (action === 'list') return send({ text: '🚫 *BAD WORD FILTER*\\n' + (getBadWords(groupJid).join(', ') || 'এখনো কোনো শব্দ যোগ করা হয়নি।') });
+    if (action === 'list') return send({ text: '🚫 *BAD WORD FILTER*\n' + (getBadWords(groupJid).join(', ') || 'এখনো কোনো শব্দ যোগ করা হয়নি।') });
     if (!word) return send({ text: 'ব্যবহার: /badword add শব্দ অথবা /badword remove শব্দ' });
     if (action === 'add') return send({ text: addBadWord(groupJid, word) ? '✅ শব্দটি Filter-এ যোগ হয়েছে।' : 'শব্দটি আগে থেকেই আছে বা গ্রহণযোগ্য নয়।' });
     if (action === 'remove') return send({ text: removeBadWord(groupJid, word) ? '✅ শব্দটি Filter থেকে সরানো হয়েছে।' : 'শব্দটি তালিকায় পাওয়া যায়নি।' });
@@ -151,7 +151,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   }
   if (command === '/replies') {
     const replies = getCustomReplies(groupJid);
-    return send({ text: '💬 *CUSTOM REPLIES*\\n' + (replies.map(item => '• ' + item.trigger_text).join('\\n') || 'এখনো কোনো Custom Reply নেই।') });
+    return send({ text: '💬 *CUSTOM REPLIES*\n' + (replies.map(item => '• ' + item.trigger_text).join('\n') || 'এখনো কোনো Custom Reply নেই।') });
   }
 
   if (command === '/badge') {
@@ -163,8 +163,8 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 
   if (command === '/summary') {
     const stats = getGroupActivitySummary(groupJid, 24);
-    const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\\n');
-    return send({ text: `📊 *LAST 24 HOURS SUMMARY*\\n━━━━━━━━━━━━━━━━━━\\n💬 Messages: *${stats.messages}*\\n👥 Active members: *${stats.members}*\\n🔥 Most active:\\n${top || 'এখনো Activity নেই।'}\\n━━━━━━━━━━━━━━━━━━`, mentions: stats.top.map(item => item.user_jid) });
+    const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\n');
+    return send({ text: `📊 *LAST 24 HOURS SUMMARY*\n━━━━━━━━━━━━━━━━━━\n💬 Messages: *${stats.messages}*\n👥 Active members: *${stats.members}*\n🔥 Most active:\n${top || 'এখনো Activity নেই।'}\n━━━━━━━━━━━━━━━━━━`, mentions: stats.top.map(item => item.user_jid) });
   }
 
   if (command === '/poll') {
@@ -172,7 +172,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     if (parts.length < 3) return send({ text: 'ব্যবহার: /poll প্রশ্ন | Option 1 | Option 2 (সর্বোচ্চ ৫টি Option)' });
     const [question, ...options] = parts;
     if (!createPoll(groupJid, question, options)) return send({ text: 'একটি Poll আগে থেকেই চলছে, অথবা অন্তত ২টি Option দিতে হবে।' });
-    return send({ text: `📊 *${question.trim()}*\\n${options.map((option, i) => `${i + 1}. ${option.trim()}`).join('\\n')}\\n\\nVote দিতে: */vote নম্বর*\\nফলাফল: */pollresult*` });
+    return send({ text: `📊 *${question.trim()}*\n${options.map((option, i) => `${i + 1}. ${option.trim()}`).join('\n')}\n\nVote দিতে: */vote নম্বর*\nফলাফল: */pollresult*` });
   }
   if (command === '/vote') {
     const result = votePoll(groupJid, senderJid, arg);
@@ -182,7 +182,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   if (command === '/pollresult') {
     const poll = getPoll(groupJid);
     if (!poll) return send({ text: 'এখন কোনো Poll চলছে না।' });
-    return send({ text: `📊 *${poll.question}*\\n${poll.options.map((option, i) => `${i + 1}. ${option} — *${poll.counts[i]}*`).join('\\n')}\\nমোট Vote: *${poll.total}*` });
+    return send({ text: `📊 *${poll.question}*\n${poll.options.map((option, i) => `${i + 1}. ${option} — *${poll.counts[i]}*`).join('\n')}\nমোট Vote: *${poll.total}*` });
   }
 
   if (command === '/myid') {
