@@ -29,6 +29,15 @@ async function isGroupAdmin(sock, groupJid, senderJid) {
   return Boolean(member && (member.admin === 'admin' || member.admin === 'superadmin'));
 }
 
+export function detectNaturalCommand(text) {
+  const value = String(text || '').toLowerCase().replace(/[!?.,،؟]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!value || value.startsWith('/')) return null;
+  if (/(?:\bwhen\s+is\s+my\s+birthday\b|\bwhat(?:'s| is)\s+my\s+birthday\b|\bmy\s+birthday\b|\bamar\s+birthday\s+kobe\b|\bamar\s+jonmodin\s+kobe\b|আমার\s*জন্মদিন\s*কবে|আমার\s*বার্থডে\s*কবে)/i.test(value)) return '/birthday';
+  if (/(?:\bmy\s+rank\b|\bwhat(?:'s| is)\s+my\s+rank\b|\bamar\s+rank\s+koto\b|\bamar\s+rank\b|আমার\s*(?:র‍্যাঙ্ক|র‍্যাংক|র‍্যাঙ্কিং)\s*(?:কত|কী)|আমার\s*অবস্থান\s*কত)/i.test(value)) return '/rank';
+  if (/(?:\bshow\s+my\s+profile\b|\bmy\s+profile\b|\bamar\s+profile\b|\bamar\s+profile\s+dekhao\b|আমার\s*প্রোফাইল\s*(?:দেখাও|দেখতে চাই)?|আমার\s*প্রোফাইলটা?)/i.test(value)) return '/profile';
+  return null;
+}
+
 function birthdayLabel(monthDay) {
   const [month, day] = monthDay.split('-').map(Number);
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -96,22 +105,22 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     if (!arg) {
       const bday = getBirthday(groupJid, senderJid);
       return send({ text: bday
-        ? `🎂 *YOUR BIRTHDAY CARD*\n━━━━━━━━━━━━━━━━━━\n📅 Date: *${birthdayLabel(bday)}*\n✨ Your special day is saved with PHANTOM.\n\nTo update it, use: ` + '`/birthday DD/MM`'
-        : `🎂 *BIRTHDAY SETUP*\n━━━━━━━━━━━━━━━━━━\nYour special day isn't saved yet.\n\nSet it like this: ` + '`/birthday 04/02`' + `\nOr simply reply with a date when PHANTOM asks you. 👻` });
+        ? \`🎂 *তোমার জন্মদিনের তথ্য*\n━━━━━━━━━━━━━━━━━━\n📅 জন্মদিন: *\${birthdayLabel(bday)}*\n✨ তোমার বিশেষ দিনটি PHANTOM-এর কাছে সংরক্ষিত আছে।\n\nপরিবর্তন করতে লিখো: \` + '\`/birthday DD/MM\`'
+        : \`🎂 *জন্মদিন সেটআপ*\n━━━━━━━━━━━━━━━━━━\nতোমার জন্মদিন এখনো সংরক্ষণ করা হয়নি।\n\nএভাবে তারিখ দাও: \` + '\`/birthday 04/02\`' + \`\nঅথবা PHANTOM-কে শুধু জন্মদিনের তারিখ বললেই হবে। 👻\` });
     }
     const parsed = parseBirthday(arg);
-    if (!parsed) return send({ text: `⚠️ *DATE NOT RECOGNIZED*\n━━━━━━━━━━━━━━━━━━\nPlease use *DD/MM* format.\nExample: ` + '`/birthday 14/08`' });
+    if (!parsed) return send({ text: \`⚠️ *তারিখ বুঝতে পারিনি*\n━━━━━━━━━━━━━━━━━━\nদিন/মাস (DD/MM) ফরম্যাটে তারিখ দাও।\nউদাহরণ: \` + '\`/birthday 14/08\`' });
     setBirthday(groupJid, senderJid, parsed);
     const countdown = formatBirthdayCountdown(parsed);
     return send({ text:
-`🎉 *BIRTHDAY SAVED — MISSION COMPLETE!*
+\`🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*
 ━━━━━━━━━━━━━━━━━━
-🎂 Date: *${birthdayLabel(parsed)}*
-⏳ Next birthday in:
-   *${countdown.days} days · ${countdown.hours} hours*
-   *${countdown.minutes} minutes · ${countdown.seconds} seconds*
+🎂 তারিখ: *\${birthdayLabel(parsed)}*
+⏳ পরের জন্মদিন বাকি:
+   *\${countdown.days} দিন · \${countdown.hours} ঘণ্টা*
+   *\${countdown.minutes} মিনিট · \${countdown.seconds} সেকেন্ড*
 ━━━━━━━━━━━━━━━━━━
-PHANTOM won't miss your day. 👻✨` });
+তোমার বিশেষ দিন PHANTOM মনে রাখবে। 👻✨\` });
   }
 
   if (command === '/leaderboard' || command === '/rank') {
