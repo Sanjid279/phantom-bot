@@ -241,16 +241,20 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
 
       const isCommand = text.trim().startsWith('/');
       const isBotAccount = sameAccount(senderJid, sock.user?.id) || sameAccount(senderJid, sock.user?.lid);
-      let dailyEligible = !isBotAccount && !sameAccount(senderJid, OWNER_JID);
-      if (dailyEligible && !isCommand) {
+      const isOwnerAccount = sameAccount(senderJid, OWNER_JID);
+      let isAdminAccount = false;
+      if (!isOwnerAccount && !isBotAccount && !isCommand) {
         try {
-          if (await isGroupAdmin(sock, groupJid, senderJid)) dailyEligible = false;
+          isAdminAccount = await isGroupAdmin(sock, groupJid, senderJid);
         } catch (error) {
-          console.error('HUJUR: Could not verify admin status for Daily XP:', error);
-          dailyEligible = false;
+          console.error('HUJUR: Could not verify admin status for XP:', error);
+          // Fail closed for Daily XP; permanent XP can still be tracked.
         }
       }
-      if (!isBotAccount) recordMessage(groupJid, senderJid, COOLDOWN, !isCommand, dailyEligible);
+      // Owner and HUJUR earn no XP. Admins earn permanent Legend XP only.
+      if (!isBotAccount && !isOwnerAccount) {
+        recordMessage(groupJid, senderJid, COOLDOWN, !isCommand, !isAdminAccount && !isCommand);
+      }
       if (!isCommand) rememberGroupMessage(groupJid, senderJid, text);
       if (isCommand) {
         await handleCommand(sock, msg, groupJid, senderJid, text, OWNER_JID);
