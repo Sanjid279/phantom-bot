@@ -96,8 +96,8 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
         ? '🔒 *THE INNER CIRCLE IS LOCKED*\nOnly admins can send messages now. 👻'
         : '🔓 *THE INNER CIRCLE IS OPEN*\nEveryone can send messages again. Let the chaos resume! 👻' });
     } catch (error) {
-      console.error('PHANTOM group setting update failed:', error);
-      return send({ text: '⚠️ I could not change the group setting. Make PHANTOM a group admin and try again.' });
+      console.error('HUJUR group setting update failed:', error);
+      return send({ text: '⚠️ I could not change the group setting. Make HUJUR a group admin and try again.' });
     }
   }
 
@@ -107,8 +107,8 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       const countdown = bday ? formatBirthdayCountdown(bday) : null;
       const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
       const message = bday
-        ? '🎂 *তোমার জন্মদিনের তথ্য*\n━━━━━━━━━━━━━━━━━━\n📅 জন্মদিন: *' + birthdayLabel(bday) + '*\n✨ তোমার বিশেষ দিনটি PHANTOM-এর কাছে সংরক্ষিত আছে।\n\n⏳ *পরের জন্মদিন বাকি*\n*' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n*' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n\nপরিবর্তন করতে লিখো: /birthday DD/MM'
-        : '🎂 *জন্মদিন সেটআপ*\n━━━━━━━━━━━━━━━━━━\nতোমার জন্মদিন এখনো সংরক্ষণ করা হয়নি।\n\nএভাবে তারিখ দাও: /birthday 04/02\nঅথবা PHANTOM-কে শুধু জন্মদিনের তারিখ বললেই হবে। 👻';
+        ? '🎂 *তোমার জন্মদিনের তথ্য*\n━━━━━━━━━━━━━━━━━━\n📅 জন্মদিন: *' + birthdayLabel(bday) + '*\n✨ তোমার বিশেষ দিনটি HUJUR-এর কাছে সংরক্ষিত আছে।\n\n⏳ *পরের জন্মদিন বাকি*\n*' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n*' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n\nপরিবর্তন করতে লিখো: /birthday DD/MM'
+        : '🎂 *জন্মদিন সেটআপ*\n━━━━━━━━━━━━━━━━━━\nতোমার জন্মদিন এখনো সংরক্ষণ করা হয়নি।\n\nএভাবে তারিখ দাও: /birthday 04/02\nঅথবা HUJUR-কে শুধু জন্মদিনের তারিখ বললেই হবে। 👻';
       return send({ text: message });
     }
     const parsed = parseBirthday(arg);
@@ -116,7 +116,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     setBirthday(groupJid, senderJid, parsed);
     const countdown = formatBirthdayCountdown(parsed);
     return send({ text:
-      '🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*\n━━━━━━━━━━━━━━━━━━\n🎂 তারিখ: *' + birthdayLabel(parsed) + '*\n⏳ পরের জন্মদিন বাকি:\n*' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\n*' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\n━━━━━━━━━━━━━━━━━━\nতোমার বিশেষ দিন PHANTOM মনে রাখবে। 👻✨' });
+      '🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*\n━━━━━━━━━━━━━━━━━━\n🎂 তারিখ: *' + birthdayLabel(parsed) + '*\n⏳ পরের জন্মদিন বাকি:\n*' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\n*' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\n━━━━━━━━━━━━━━━━━━\nতোমার বিশেষ দিন HUJUR মনে রাখবে। 👻✨' });
   }
   if (command === '/leaderboard' || command === '/rank') {
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
@@ -163,7 +163,7 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
       { name: 'Conversation Veteran', detail: '500 messages', unlocked: messages >= 500 },
       { name: 'XP Hunter', detail: '100 XP', unlocked: xp >= 100 },
       { name: 'Elite Member', detail: '500 XP', unlocked: xp >= 500 },
-      { name: 'PHANTOM Legend', detail: '1,000 XP', unlocked: xp >= 1000 }
+      { name: 'HUJUR Legend', detail: '1,000 XP', unlocked: xp >= 1000 }
     ];
     const lines = badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`);
     const unlocked = badges.filter(badge => badge.unlocked).length;
@@ -173,8 +173,8 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
     return send({ text: m
-      ? `🪪 *YOUR PHANTOM PROFILE*\n━━━━━━━━━━━━━━━━━━\n👤 Member: @${senderJid.split('@')[0]}\n⭐ Total XP: *${m.xp}*\n⚡ Current Level: *${levelFor(m.xp)}*\n💬 Messages: *${m.messages}*\n━━━━━━━━━━━━━━━━━━\n*Your presence builds the circle.* 👻`
-      : '🪪 Your profile is still empty. Start chatting and PHANTOM will track your progress!', mentions: [senderJid] });
+      ? `🪪 *YOUR HUJUR PROFILE*\n━━━━━━━━━━━━━━━━━━\n👤 Member: @${senderJid.split('@')[0]}\n⭐ Total XP: *${m.xp}*\n⚡ Current Level: *${levelFor(m.xp)}*\n💬 Messages: *${m.messages}*\n━━━━━━━━━━━━━━━━━━\n*Your presence builds the circle.* 👻`
+      : '🪪 Your profile is still empty. Start chatting and HUJUR will track your progress!', mentions: [senderJid] });
   }
   return null;
 }
