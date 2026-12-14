@@ -94,8 +94,22 @@ async function startBot() {
 
   sock.ev.on('creds.update', saveCreds);
 
+  // Use WhatsApp's 8-character pairing code on mobile-friendly terminals.
+  if (!state.creds.registered && BOT_PHONE_NUMBER) {
+    setTimeout(async () => {
+      try {
+        const phone = BOT_PHONE_NUMBER.replace(/\\D/g, '');
+        const code = await sock.requestPairingCode(phone);
+        console.log('HUJUR WHATSAPP PAIRING CODE:', code);
+        console.log('WhatsApp > Linked devices > Link a device > Link with phone number instead');
+      } catch (error) {
+        console.error('HUJUR pairing code failed:', error);
+      }
+    }, 3000);
+  }
+
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
-  if (qr && !state.creds.registered) {
+  if (qr && !state.creds.registered && !BOT_PHONE_NUMBER) {
     console.log('HUJUR QR CODE: Scan using WhatsApp Linked Devices');
     qrcode.generate(qr, { small: true });
   }
