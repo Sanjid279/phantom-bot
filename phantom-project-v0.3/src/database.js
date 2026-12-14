@@ -396,3 +396,7 @@ export function getGroupActivitySummary(groupJid, hours = 24) {
   const top = db.prepare('SELECT user_jid, COUNT(*) AS messages FROM group_activity_log WHERE group_jid = ? AND created_at >= ? GROUP BY user_jid ORDER BY messages DESC LIMIT 3').all(groupJid, since);
   return { ...totals, top };
 }
+
+export function getActivityGroups() {
+  return db.prepare('SELECT DISTINCT group_jid FROM group_activity_log').all().map(row => row.group_jid);
+}
