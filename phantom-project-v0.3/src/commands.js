@@ -1,5 +1,5 @@
 import {
-  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings, resetMemberWarnings
+  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings, resetMemberWarnings, getGroupRules, setGroupRules
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
@@ -134,6 +134,30 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
     }
   }
 
+
+
+  if (command === '/rules') {
+    const rules = getGroupRules(groupJid);
+    return send({ text: rules
+      ? `📜 *গ্রুপের নিয়মাবলি*\\n━━━━━━━━━━━━━━━━━━\\n${rules}`
+      : '📜 এই গ্রুপে এখনো Rules সেট করা হয়নি। Admin-কে /setrules দিয়ে নিয়ম যোগ করতে বলো।' });
+  }
+
+  if (command === '/setrules') {
+    let allowed = sameAccount(senderJid, ownerJid);
+    if (!allowed) {
+      try {
+        allowed = await isGroupAdmin(sock, groupJid, senderJid);
+      } catch {
+        allowed = false;
+      }
+    }
+    if (!allowed) return send({ text: '⛔ শুধু Group Admin বা Owner Rules পরিবর্তন করতে পারবে।' });
+    if (!arg) return send({ text: 'ব্যবহার: /setrules গ্রুপের নিয়মগুলো এখানে লেখো' });
+    if (arg.length > 2000) return send({ text: '⚠️ Rules সর্বোচ্চ ২০০০ অক্ষরের হতে পারবে।' });
+    setGroupRules(groupJid, arg);
+    return send({ text: '✅ *গ্রুপের Rules সংরক্ষণ করা হয়েছে।*\\nদেখতে /rules লিখো। 👻' });
+  }
 
   if (command === '/warn') {
     if (!sameAccount(senderJid, ownerJid)) {
