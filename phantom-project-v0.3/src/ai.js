@@ -27,7 +27,7 @@ const SYSTEM_PROMPT = [
   'When directly addressed or when replying to a message, answer the member\'s actual point and use the quoted/recent conversation context where relevant.',
   'When asked to join a conversation, speak only if you genuinely add value, humour, warmth or a useful observation. Otherwise output exactly [PHANTOM_SILENT] and nothing else.',
   'Never respond to every message. Avoid spam, harassment, escalating arguments, repetitive jokes, and unnecessary interruptions.'
-].join('\\n');
+].join('\n');
 
 function cleanText(value, limit = 1200) {
   return String(value || '').replace(/\s+/g, ' ').trim().slice(0, limit);
