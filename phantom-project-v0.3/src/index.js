@@ -2,7 +2,7 @@ import qrcode from 'qrcode-terminal';
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers } from 'baileys';
 import pino from 'pino';
 import 'dotenv/config';
-import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, addLinkWarning } from './database.js';
+import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, setIntro, addLinkWarning } from './database.js';
 import { handleCommand, detectNaturalCommand } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
 import { isAIRequest, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
@@ -166,6 +166,41 @@ HUJUR তোমার পরিচয় মনে রাখবে, আর Birthday
         msg.message.extendedTextMessage?.text ||
         msg.message.imageMessage?.caption || '';
       if (!text) continue;
+
+
+      // Save a member's intro only when they reply to HUJUR's welcome message.
+      const contextInfo = msg.message.extendedTextMessage?.contextInfo;
+      const quotedWelcome = contextInfo?.quotedMessage;
+      const quotedText = quotedWelcome?.conversation ||
+        quotedWelcome?.extendedTextMessage?.text || '';
+      if (quotedText.includes('WELCOME TO THE GROUP')) {
+        const fields = {};
+        const labels = [
+          ['name', /^(?:name|নাম)\\s*[:：-]\\s*(.+)$/i],
+          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\\s*[:：-]\\s*(.+)$/i],
+          ['age', /^(?:age|বয়স|বয়স)\\s*[:：-]\\s*(.+)$/i],
+          ['study', /^(?:study|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\\s*[:：-]\\s*(.+)$/i]
+        ];
+        for (const line of text.split(/\\r?\\n/)) {
+          const clean = line.trim().replace(/^[•*-]\\s*/, '');
+          for (const [key, pattern] of labels) {
+            const match = clean.match(pattern);
+            if (match) fields[key] = match[1].trim();
+          }
+        }
+        const birthday = parseBirthday(text);
+        const hasIntroFields = Object.keys(fields).length > 0;
+        if (hasIntroFields || birthday) {
+          if (hasIntroFields) setIntro(groupJid, senderJid, fields);
+          if (birthday) setBirthday(groupJid, senderJid, birthday);
+          await sock.sendMessage(groupJid, {
+            text: '✅ *তোমার Intro আপডেট হয়েছে!*\\n/intro লিখে নিজের Intro Card দেখো। 👻' +
+              (birthday ? '\\n🎂 Birthday-ও সংরক্ষণ করা হয়েছে!' : ''),
+            mentions: [senderJid]
+          }, { quoted: msg });
+          continue;
+        }
+      }
 
       const naturalCommand = detectNaturalCommand(text);
       if (naturalCommand) {
