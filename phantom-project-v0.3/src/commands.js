@@ -206,7 +206,10 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       }
 
       if (command === '/lock') {
-        // Fetch extra rows first so excluding the Owner still leaves a full Top 3/Top 5.
+        // Lock first, then send the lock notice, and keep the XP report as the final group message.
+        await sock.groupSettingUpdate(groupJid, 'announcement');
+        await send({ text: '🔒 *THE INNER CIRCLE IS LOCKED*\\nএখন শুধু Admin-রা মেসেজ করতে পারবে। আজকের XP Report নিচে দেওয়া হলো। 👻' });
+
         const dailyTop = getDailyLeaderboard(groupJid, 10000)
           .filter(member => !sameAccount(member.user_jid, ownerJid))
           .slice(0, 3);
@@ -217,28 +220,30 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
           `${['🥇', '🥈', '🥉'][i]} @${m.user_jid.split('@')[0]} — *${m.xp} Daily XP*`
         );
         const permanentLines = permanentTop.map((m, i) =>
-          `${['🏆', '⭐', '🔹', '🔹', '🔹'][i]} @${m.user_jid.split('@')[0]} — *${m.xp} Permanent XP*`
+          `${['🏆', '⭐', '🔹', '🔹', '🔹'][i]} @${m.user_jid.split('@')[0]} — *${m.xp} Lifetime XP*`
         );
         const mentions = [...new Set([...dailyTop, ...permanentTop].map(m => m.user_jid))];
         await sock.sendMessage(groupJid, {
           text: `🌙 *HUJUR — DAILY CLOSING REPORT*
 ━━━━━━━━━━━━━━━━━━
-🔥 *TODAY'S MOST ACTIVE — TOP 3*
-${dailyLines.join('\n') || 'আজকের Daily XP এখনো নেই।'}
+⚡ *TODAY'S DAILY XP — TOP 3*
+আজকের XP শুধু আজকের হিসাব; প্রতিদিন নতুন করে শুরু হয়।
+${dailyLines.join('\\n') || 'আজকের Daily XP এখনো নেই।'}
 
-👑 *PERMANENT LEGENDS — TOP 5*
-${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking নেই।'}
+━━━━━━━━━━━━━━━━━━
+👑 *ALL-TIME PERMANENT XP — TOP 5*
+এটি সদস্যদের মোট জমা XP; প্রতিদিন Reset হয় না।
+${permanentLines.join('\\n') || 'এখনো কোনো Permanent XP ranking নেই।'}
 ━━━━━━━━━━━━━━━━━━
 🇧🇩 আজকের জন্য আড্ডা শেষ!
 সবাইকে ধন্যবাদ। আবার দেখা হবে! 👻✨`,
           mentions
         });
+      } else {
+        await sock.groupSettingUpdate(groupJid, 'not_announcement');
+        return send({ text: '🔓 *THE INNER CIRCLE IS OPEN*\\nEveryone can send messages again. Let the chaos resume! 👻' });
       }
-
-      await sock.groupSettingUpdate(groupJid, command === '/lock' ? 'announcement' : 'not_announcement');
-      return send({ text: command === '/lock'
-        ? '🔒 *THE INNER CIRCLE IS LOCKED*\nআজকের Closing Report প্রকাশ করা হয়েছে। শুধু Admin-রা এখন মেসেজ করতে পারবে। 👻'
-        : '🔓 *THE INNER CIRCLE IS OPEN*\nEveryone can send messages again. Let the chaos resume! 👻' });
+      return true;
     } catch (error) {
       console.error('HUJUR group setting update failed:', error);
       return send({ text: '⚠️ I could not complete the group lock action. Make HUJUR a group admin and try again.' });
