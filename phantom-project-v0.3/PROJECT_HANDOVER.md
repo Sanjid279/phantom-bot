@@ -79,19 +79,26 @@ Feature behavior should be verified in source before modifying it; this list is 
 - Do not turn every small behavior into a new command.
 - The owner wants concise, visually distinct bot cards; decoration is the current design topic.
 
-## Current card-decoration direction (not yet implemented as a full redesign)
+## Current card-decoration direction (implemented in part)
 
-WhatsApp plain text messages do not support arbitrary per-message font colors or colored backgrounds. Use Unicode decoration, bold text, emoji, spacing and distinct headers instead.
+WhatsApp plain-text cards use Unicode bold text, emoji palettes, ornamental borders and spacing; WhatsApp does not support arbitrary font colors or colored backgrounds.
 
-Proposed visual identities:
-- Profile: blue 🔵
-- Rank / leaderboard: gold 🏆
-- Welcome: green 🟢
-- Warning: red 🔴
-- Quiz: purple 🟣
-- Birthday: pink 🌸
+Approved design: keep the rich ROYAL CARD structure, but give each card type a distinct color identity and layout so cards are visually different from ordinary messages:
+- Profile: blue / cyan royal theme.
+- Rank and leaderboard: gold / crown theme.
+- Welcome: green / leaf theme.
+- Goodbye: neutral white / cloud theme.
+- Warning and moderation: red / alert theme.
+- Quiz: purple theme.
+- Birthday: pink theme.
+- Group summaries: blue / cyan theme.
+- Poll: orange theme.
+- Daily reward: gold accents.
+- Achievements: purple accents.
 
-Keep the overall quality and spacing consistent, but give each card its own header, border/divider style, icon and footer. Do not make every card look identical. Do not change command logic while doing a design-only pass. The owner has approved the general direction in conversation, but no full card redesign commit has been made yet.
+Keep card widths compact for WhatsApp mobile and avoid unnecessary line wrapping. Do not change command logic during design-only work. Not every message or short status reply needs a full card; prioritize actual card-like outputs.
+
+Latest design commits updated `src/commands.js`, `src/index.js`, and `src/birthday.js`. This is a first visual pass, not a claim that every single response string has been redesigned or runtime-tested.
 
 ## Known follow-ups / cautions
 
