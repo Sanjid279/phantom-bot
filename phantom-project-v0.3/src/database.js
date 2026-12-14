@@ -30,6 +30,15 @@ CREATE TABLE IF NOT EXISTS member_intros (
   PRIMARY KEY (group_jid, user_jid)
 );
 
+CREATE TABLE IF NOT EXISTS member_warnings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  reason TEXT,
+  warned_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS link_warnings (
   group_jid TEXT NOT NULL,
   user_jid TEXT NOT NULL,
@@ -183,6 +192,20 @@ export function markBirthdayNotification(groupJid, userJid, year, daysBefore) {
   ).run(groupJid, userJid, year, daysBefore);
 }
 
+
+
+export function addMemberWarning(groupJid, userJid, reason, warnedBy) {
+  db.prepare(
+    'INSERT INTO member_warnings (group_jid, user_jid, reason, warned_by, created_at) VALUES (?, ?, ?, ?, ?)'
+  ).run(groupJid, userJid, reason || null, warnedBy, Date.now());
+  return getMemberWarnings(groupJid, userJid);
+}
+
+export function getMemberWarnings(groupJid, userJid, limit = 10) {
+  return db.prepare(
+    'SELECT reason, warned_by, created_at FROM member_warnings WHERE group_jid = ? AND user_jid = ? ORDER BY id DESC LIMIT ?'
+  ).all(groupJid, userJid, limit);
+}
 
 export function addLinkWarning(groupJid, userJid) {
   const now = Date.now();
