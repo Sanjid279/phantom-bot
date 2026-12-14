@@ -206,8 +206,13 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       }
 
       if (command === '/lock') {
-        const dailyTop = getDailyLeaderboard(groupJid, 3);
-        const permanentTop = getLeaderboard(groupJid, 5);
+        // Fetch extra rows first so excluding the Owner still leaves a full Top 3/Top 5.
+        const dailyTop = getDailyLeaderboard(groupJid, 10000)
+          .filter(member => !sameAccount(member.user_jid, ownerJid))
+          .slice(0, 3);
+        const permanentTop = getLeaderboard(groupJid, 10000)
+          .filter(member => !sameAccount(member.user_jid, ownerJid))
+          .slice(0, 5);
         const dailyLines = dailyTop.map((m, i) =>
           `${['🥇', '🥈', '🥉'][i]} @${m.user_jid.split('@')[0]} — *${m.xp} Daily XP*`
         );
