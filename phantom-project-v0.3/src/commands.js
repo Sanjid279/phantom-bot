@@ -68,7 +68,12 @@ export async function handleQuizAnswer(sock, msg, groupJid, senderJid, text) {
     return true;
   }
   const answer = normalizeQuizAnswer(text);
-  if (!quiz.answers.some(item => normalizeQuizAnswer(item) === answer)) return false;
+  if (!quiz.answers.some(item => normalizeQuizAnswer(item) === answer)) {
+    await sock.sendMessage(groupJid, {
+      text: '❌ উত্তরটি সঠিক হয়নি! আবার চেষ্টা করো। 👻'
+    }, { quoted: msg });
+    return true;
+  }
   activeQuizzes.delete(groupJid);
   await sock.sendMessage(groupJid, {
     text: `🎉 সঠিক উত্তর! @${senderJid.split('@')[0]} জিতেছে!\n🏆 উত্তর: *${quiz.answers[0]}*\nআবার খেলতে /quiz লেখো। 👻`,
