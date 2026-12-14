@@ -14,7 +14,8 @@ const COOLDOWN = Number(process.env.XP_COOLDOWN_SECONDS || 60);
 
 let pairingCodeRequested = false;
 let birthdayInterval = null;
-let summaryInterval = null;\nlet lastSummaryDate = ''; 
+let summaryInterval = null;
+let lastSummaryDate = ''; 
 const recentMessageLog = new Map();
 const LINK_PATTERN = /(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|gg|me|co|app|dev|info|biz|xyz|bd|uk|us|in)\b(?:\/\S*)?/i;
 
@@ -92,7 +93,20 @@ async function startBot() {
     if (summaryInterval) clearInterval(summaryInterval);
     runBirthdayChecks(sock).catch(error => console.error('HUJUR birthday check failed:', error));
     birthdayInterval = setInterval(() => runBirthdayChecks(sock).catch(console.error), 60 * 60 * 1000);
-    summaryInterval = setInterval(async () => {\n      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());\n      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));\n      const dateKey = values.year + '-' + values.month + '-' + values.day;\n      if (values.hour !== '22' || lastSummaryDate === dateKey) return;\n      lastSummaryDate = dateKey;\n      for (const group of getActivityGroups()) {\n        try {\n          const stats = getGroupActivitySummary(group, 24);\n          const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\\n');\n          await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*\\n━━━━━━━━━━━━━━━━━━\\n💬 Messages: *${stats.messages}*\\n👥 Active members: *${stats.members}*\\n🔥 Most active:\\n${top || 'আজ Activity কম ছিল।'}\\n━━━━━━━━━━━━━━━━━━\\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });\n        } catch (error) { console.error('HUJUR daily summary failed:', group, error); }\n      }\n    }, 60 * 1000);
+    summaryInterval = setInterval(async () => {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      const dateKey = values.year + '-' + values.month + '-' + values.day;
+      if (values.hour !== '22' || lastSummaryDate === dateKey) return;
+      lastSummaryDate = dateKey;
+      for (const group of getActivityGroups()) {
+        try {
+          const stats = getGroupActivitySummary(group, 24);
+          const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\\n');
+          await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*\\n━━━━━━━━━━━━━━━━━━\\n💬 Messages: *${stats.messages}*\\n👥 Active members: *${stats.members}*\\n🔥 Most active:\\n${top || 'আজ Activity কম ছিল।'}\\n━━━━━━━━━━━━━━━━━━\\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });
+        } catch (error) { console.error('HUJUR daily summary failed:', group, error); }
+      }
+    }, 60 * 1000);
   }
 
   if (connection === 'close') {
