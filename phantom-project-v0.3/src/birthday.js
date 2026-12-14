@@ -73,7 +73,7 @@ function birthdayCountdown(monthDay) {
 export async function runBirthdayChecks(sock) {
   for (const row of getUnansweredBirthdayPrompts()) {
     await sock.sendMessage(row.group_jid, {
-      text: `╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐑𝐄𝐌𝐈𝐍𝐃𝐄𝐑 〕━━━╮\n│ 🎂 @${row.user_jid.split('@')[0]}\n│ তোমার জন্মদিনের তারিখ এখনো পাইনি।\n│ ✎ পাঠাও: *DD/MM* ফরম্যাটে\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯`,
+      text: `╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐑𝐄𝐌𝐈𝐍𝐃𝐄𝐑 〕━━━╮\n│ 🪼 @${row.user_jid.split('@')[0]}\n│ তোমার জন্মদিনের তারিখ এখনো পাইনি।\n│ ✎ পাঠাও: *DD/MM* ফরম্যাটে\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`,
       mentions: [row.user_jid]
     });
     markBirthdayReminded(row.group_jid, row.user_jid);
@@ -85,8 +85,8 @@ export async function runBirthdayChecks(sock) {
     if (hasBirthdayNotification(row.group_jid, row.user_jid, year, days)) continue;
 
     const note = days === 0
-      ? `╭━━━〔 🌸 𝐇𝐀𝐏𝐏𝐘 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ 🎂 @${row.user_jid.split('@')[0]}\n│ 🎉 আজ তোমার বিশেষ দিন!\n│ Let the celebration begin!\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯`
-      : `╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐎𝐔𝐍𝐓𝐃𝐎𝐖𝐍 〕━━━╮\n│ 🎉 @${row.user_jid.split('@')[0]}\n│ তোমার বিশেষ দিন আর ${days} দিন বাকি!\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯`;
+      ? `╭━━━〔 🩵 𝐇𝐀𝐏𝐏𝐘 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ 🪼 @${row.user_jid.split('@')[0]}\n│ 🎉 আজ তোমার বিশেষ দিন!\n│ Let the celebration begin!\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`
+      : `╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐎𝐔𝐍𝐓𝐃𝐎𝐖𝐍 〕━━━╮\n│ 🦋 @${row.user_jid.split('@')[0]}\n│ তোমার বিশেষ দিন আর ${days} দিন বাকি!\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`;
     await sock.sendMessage(row.group_jid, {
       text: note,
       mentions: [row.user_jid]
