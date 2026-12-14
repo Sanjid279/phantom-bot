@@ -5,7 +5,7 @@ import 'dotenv/config';
 import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, setIntro, addLinkWarning, getBadWords, getCustomReplies, logGroupActivity, getActivityGroups, getGroupActivitySummary } from './database.js';
 import { handleCommand, detectNaturalCommand, handleQuizAnswer } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
-import { isAIRequest, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
+import { isAIRequest, isReplyToBot, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
 import { findCustomReply } from './community.js';
 
 const OWNER_JID = process.env.OWNER_JID || '';
@@ -403,7 +403,7 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
 
       // HUJUR answers direct calls, and occasionally joins relevant group conversations.
       if (isAIRequest(msg, text, [sock.user?.id, sock.user?.lid])) {
-        await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: true });
+        await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: true, replyToBot: isReplyToBot(msg, [sock.user?.id, sock.user?.lid]) });
       } else if (shouldAIJoinConversation(groupJid, text)) {
         await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: false });
       }
