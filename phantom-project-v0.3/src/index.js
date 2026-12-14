@@ -219,7 +219,18 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
           fields[fieldOrder[nextField++]] = cleanValue(value);
         }
 
+
         const hasIntroFields = Object.keys(fields).length > 0;
+        if (hasIntroFields || birthday) {
+          if (hasIntroFields) setIntro(groupJid, senderJid, fields);
+          if (birthday) setBirthday(groupJid, senderJid, birthday);
+          await sock.sendMessage(groupJid, {
+            text: '✅ *তোমার Intro আপডেট হয়েছে!*\n/intro লিখে নিজের Intro Card দেখো। 👻' +
+              (birthday ? '\n🎂 Birthday-ও সংরক্ষণ করা হয়েছে!' : ''),
+            mentions: [senderJid]
+          }, { quoted: msg });
+          continue;
+        }
       }
 
       const naturalCommand = detectNaturalCommand(text);
