@@ -123,7 +123,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     }
     const item = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
     activeQuizzes.set(groupJid, { ...item, startedAt: Date.now() });
-    return send({ text: `🟣💜🔮💜🟣\n╭━━━〔 🔮 𝐇𝐔𝐉𝐔𝐑 𝐐𝐔𝐈𝐙 〕━━━╮\n│\n│ ❓ *${item.question}*\n│\n│ ⏳ সময়: ৬০ সেকেন্ড\n│ 🏆 যে আগে সঠিক উত্তর দেবে, সে জিতবে!\n╰━━━━━━ 💜 𝐐𝐔𝐈𝐙 𝐂𝐋𝐔𝐁 💜 ━━━━━━╯\n🟣💜🔮━━━━━━━━━━━━🔮💜🟣` });
+    return send({ text: quizCard({ question: item.question, number: QUIZ_QUESTIONS.indexOf(item) + 1 }) });
   }
 
   if (command === '/badword') {
