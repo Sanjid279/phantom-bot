@@ -248,7 +248,8 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
           isAdminAccount = await isGroupAdmin(sock, groupJid, senderJid);
         } catch (error) {
           console.error('HUJUR: Could not verify admin status for XP:', error);
-          // Fail closed for Daily XP; permanent XP can still be tracked.
+          // If admin status is unknown, do not award Daily XP by mistake.
+          isAdminAccount = true;
         }
       }
       // Owner and HUJUR earn no XP. Admins earn permanent Legend XP only.
