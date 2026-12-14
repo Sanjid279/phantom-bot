@@ -3,7 +3,7 @@ import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers } from 
 import pino from 'pino';
 import 'dotenv/config';
 import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, addLinkWarning } from './database.js';
-import { handleCommand } from './commands.js';
+import { handleCommand, detectNaturalCommand } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
 import { isAIRequest, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
 
@@ -154,6 +154,12 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         msg.message.extendedTextMessage?.text ||
         msg.message.imageMessage?.caption || '';
       if (!text) continue;
+
+      const naturalCommand = detectNaturalCommand(text);
+      if (naturalCommand) {
+        await handleCommand(sock, msg, groupJid, senderJid, naturalCommand, OWNER_JID);
+        continue;
+      }
 
       const isCommand = text.trim().startsWith('/');
       recordMessage(groupJid, senderJid, COOLDOWN, !isCommand);
