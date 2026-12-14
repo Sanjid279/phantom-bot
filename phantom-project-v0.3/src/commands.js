@@ -378,8 +378,8 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const countdown = bday ? formatBirthdayCountdown(bday) : null;
       const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
       const message = bday
-        ? '🎂 *তোমার জন্মদিনের তথ্য*\n━━━━━━━━━━━━━━━━━━\n📅 জন্মদিন: *' + birthdayLabel(bday) + '*\n✨ তোমার বিশেষ দিনটি HUJUR-এর কাছে সংরক্ষিত আছে।\n\n⏳ *পরের জন্মদিন বাকি*\n*' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n*' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n\nপরিবর্তন করতে লিখো: /birthday DD/MM'
-        : '🎂 *জন্মদিন সেটআপ*\n━━━━━━━━━━━━━━━━━━\nতোমার জন্মদিন এখনো সংরক্ষণ করা হয়নি।\n\nএভাবে তারিখ দাও: /birthday 04/02\nঅথবা HUJUR-কে শুধু জন্মদিনের তারিখ বললেই হবে। 👻';
+        ? '╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐀𝐑𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(bday) + '*\n│ ✨ তোমার বিশেষ দিন HUJUR-এর কাছে সংরক্ষিত।\n│\n│ ⏳ *পরের জন্মদিন বাকি*\n│ *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n│ *' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n│\n│ ✎ পরিবর্তন: /birthday DD/MM\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯'
+        : '╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ তোমার জন্মদিন এখনো সেট করা হয়নি।\n│\n│ 📅 তারিখ দিতে লিখো: /birthday DD/MM\n│ অথবা HUJUR-কে শুধু জন্মদিনের তারিখ বলো।\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯';
       return send({ text: message });
     }
     const parsed = parseBirthday(arg);
@@ -387,7 +387,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
     setBirthday(groupJid, senderJid, parsed);
     const countdown = formatBirthdayCountdown(parsed);
     return send({ text:
-      '🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*\n━━━━━━━━━━━━━━━━━━\n🎂 তারিখ: *' + birthdayLabel(parsed) + '*\n⏳ পরের জন্মদিন বাকি:\n*' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\n*' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\n━━━━━━━━━━━━━━━━━━\nতোমার বিশেষ দিন HUJUR মনে রাখবে। 👻✨' });
+      '╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐒𝐀𝐕𝐄𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(parsed) + '*\n│ ⏳ পরের জন্মদিন বাকি:\n│ *' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\n│ *' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯' });
   }
   if (command === '/leaderboard' || command === '/rank') {
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
