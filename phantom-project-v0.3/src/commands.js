@@ -83,6 +83,13 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     return send({ text: `🆔 *YOUR WHATSAPP ID*\n━━━━━━━━━━━━━━━━━━\n${senderJid}\n━━━━━━━━━━━━━━━━━━` });
   }
 
+  if (command === '/owner') {
+    if (!sameAccount(senderJid, ownerJid)) {
+      return send({ text: '⛔ *OWNER ACCESS ONLY*\nএই Control Panel শুধু HUJUR-এর Owner ব্যবহার করতে পারবে। 👻' });
+    }
+    return send({ text: '👑 *HUJUR OWNER CONTROL PANEL*\n━━━━━━━━━━━━━━━━━━\n✅ Owner identity verified.\n\n🔒 /lock — Group chat বন্ধ (শুধু Admin/Owner লিখতে পারবে)\n🔓 /unlock — Group chat সবার জন্য খুলে দাও\n🆔 /myid — নিজের WhatsApp ID দেখো\n🏆 /rank @member — Member-এর Rank দেখো\n\n⚙️ আরও Owner controls ধাপে ধাপে যোগ করা হবে।\n━━━━━━━━━━━━━━━━━━\n*Welcome back, Boss.* 👻' });
+  }
+
 
   if (command === '/lock' || command === '/unlock') {
     try {
