@@ -117,7 +117,7 @@ async function startBot() {
           if (!claimGroupSummary(group, dateKey)) continue;
           const stats = getGroupActivitySummary(group, 24);
           const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\n');
-          await sock.sendMessage(group, { text: `🌙 *HUJUR DAILY GROUP SUMMARY*\n━━━━━━━━━━━━━━━━━━\n💬 Messages: *${stats.messages}*\n👥 Active members: *${stats.members}*\n🔥 Most active:\n${top || 'আজ Activity কম ছিল।'}\n━━━━━━━━━━━━━━━━━━\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ! 👻`, mentions: stats.top.map(item => item.user_jid) });
+          await sock.sendMessage(group, { text: `🩵🔹📊🔹🩵\n╭━━〔 🫧 𝐃𝐀𝐈𝐋𝐘 𝐆𝐑𝐎𝐔𝐏 𝐒𝐔𝐌𝐌𝐀𝐑𝐘 〕━━╮\n│ 💬 Messages: *${stats.messages}*\n│ 👥 Active members: *${stats.members}*\n│ 🔥 Most active:\n${top || 'আজ Activity কম ছিল।'}\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯\nআজকের আড্ডার জন্য সবাইকে ধন্যবাদ!\n🩵🔹━━━━━━━━━━━━🔹🩵`, mentions: stats.top.map(item => item.user_jid) });
         } catch (error) { console.error('HUJUR daily summary failed:', group, error); }
       }
     }, 60 * 1000);
@@ -152,7 +152,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         try {
           if (!sameAccount(jid, sock.user?.id)) {
             await sock.sendMessage(id, {
-              text: `╭━━━〔 🫧 𝐔𝐍𝐓𝐈𝐋 𝐍𝐄𝐗𝐓 𝐓𝐈𝐌𝐄 〕━━━╮\n│ 🩵 @${jid.split('@')[0]} গ্রুপ ছেড়ে গেছে।\n│ The Inner Circle will keep your place warm.\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`,
+              text: `╭━━━〔 🫧 𝐔𝐍𝐓𝐈𝐋 𝐍𝐄𝐗𝐓 𝐓𝐈𝐌𝐄 〕━━━╮\n│ 💚 @${jid.split('@')[0]} গ্রুপ ছেড়ে গেছে।\n│ The Inner Circle will keep your place warm.\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`,
               mentions: [jid]
             });
           }
@@ -166,21 +166,21 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `╭━━━〔 🫧 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮
+          text: `💚🌿🍀🌿💚\n╭━━━〔 🍀 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮
 │ 🩵 @${jid.split('@')[0]}
 │
 │ Before joining the chaos, give us a little intro! ✨
 │
 │ ✎ *এই মেসেজের Reply দিয়ে লিখো:*
-│ 🦋 𝐍𝐚𝐦𝐞:
-│ 🌊 𝐇𝐨𝐦𝐞:
-│ 💠 𝐀𝐠𝐞:
-│ 🫐 𝐒𝐭𝐮𝐝𝐲:
+│ 🍀 𝐍𝐚𝐦𝐞:
+│ 🌿 𝐇𝐨𝐦𝐞:
+│ 💚 𝐀𝐠𝐞:
+│ 🍃 𝐒𝐭𝐮𝐝𝐲:
 │ 𝐁𝐢𝐫𝐭𝐡𝐝𝐚𝐲: 15 February
 │
 │ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করবে।
 │ পরে এই মেসেজের Reply দিয়েই আপডেট করতে পারবে।
-╰━━━━━━ 🩵 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩵 ━━━━━━╯`,
+╰━━━━━━ 💚 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💚 ━━━━━━╯`,
           mentions: [jid]
         });
       } catch (error) {
@@ -306,7 +306,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
           try { await sock.sendMessage(groupJid, { delete: msg.key }); } catch (error) {
             console.error('HUJUR: Could not delete filtered message:', error);
           }
-          await sock.sendMessage(groupJid, { text: '🚫 *LANGUAGE FILTER*\nগ্রুপের ভাষার নিয়ম মেনে কথা বলো। এই মেসেজটি সরানো হয়েছে। 👻', mentions: [senderJid] }, { quoted: msg });
+          await sock.sendMessage(groupJid, { text: '❤️🚨╭━━〔 𝐋𝐀𝐍𝐆𝐔𝐀𝐆𝐄 𝐖𝐀𝐑𝐍𝐈𝐍𝐆 〕━━╮\nগ্রুপের ভাষার নিয়ম মেনে কথা বলো। এই মেসেজটি সরানো হয়েছে।\n╰━━━━━━ ❤️ 𝐇𝐔𝐉𝐔𝐑 ❤️ ━━━━━━╯', mentions: [senderJid] }, { quoted: msg });
           continue;
         }
       }
