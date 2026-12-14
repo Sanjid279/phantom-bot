@@ -44,6 +44,38 @@ function birthdayLabel(monthDay) {
     .format(new Date(Date.UTC(2024, month - 1, day)));
 }
 
+
+const QUIZ_QUESTIONS = [
+  { question: 'বাংলাদেশের জাতীয় ফুল কোনটি?', answers: ['শাপলা', 'shapla'] },
+  { question: 'পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?', answers: ['প্রশান্ত মহাসাগর', 'প্রশান্ত', 'pacific ocean', 'pacific'] },
+  { question: 'বাংলাদেশের স্বাধীনতা দিবস কবে?', answers: ['২৬ মার্চ', '26 march', 'march 26'] },
+  { question: 'এক সপ্তাহে কয় দিন?', answers: ['৭', '7', 'সাত', 'seven'] },
+  { question: 'বাংলাদেশের জাতীয় ফল কোনটি?', answers: ['কাঁঠাল', 'কাঠাল', 'jackfruit'] }
+];
+const activeQuizzes = new Map();
+
+function normalizeQuizAnswer(value) {
+  return String(value || '').toLowerCase().replace(/[!?.,،؟]/g, '').replace(/\\s+/g, '').trim();
+}
+
+export async function handleQuizAnswer(sock, msg, groupJid, senderJid, text) {
+  const quiz = activeQuizzes.get(groupJid);
+  if (!quiz) return false;
+  if (Date.now() - quiz.startedAt > 60_000) {
+    activeQuizzes.delete(groupJid);
+    await sock.sendMessage(groupJid, { text: '⏰ Quiz-এর সময় শেষ! আবার খেলতে /quiz লেখো। 👻' }, { quoted: msg });
+    return true;
+  }
+  const answer = normalizeQuizAnswer(text);
+  if (!quiz.answers.some(item => normalizeQuizAnswer(item) === answer)) return false;
+  activeQuizzes.delete(groupJid);
+  await sock.sendMessage(groupJid, {
+    text: `🎉 সঠিক উত্তর! @${senderJid.split('@')[0]} জিতেছে!\n🏆 উত্তর: *${quiz.answers[0]}*\nআবার খেলতে /quiz লেখো। 👻`,
+    mentions: [senderJid]
+  }, { quoted: msg });
+  return true;
+}
+
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
   const [typedCommand, ...rest] = body.split(/\s+/);
@@ -65,7 +97,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 🎂 */birthday* — View your birthday
 🎂 */birthday DD/MM* — Set your birthday
 🎁 */daily* — Claim daily XP reward
-🏅 */achievements* — View unlocked badges
+🏅 */achievements* — View unlocked badges\n🧠 */quiz* — Start a group quiz
 🔒 */lock* — Admin-only group mode\n🔓 */unlock* — Open group chat\n🆔 */myid* — Show your WhatsApp ID
 
 ⚡ *QUICK ALIASES*
@@ -79,6 +111,16 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 ━━━━━━━━━━━━━━━━━━
 *Stay active. Earn XP. Own your rank.* 👻` });
   }
+  if (command === '/quiz') {
+    const current = activeQuizzes.get(groupJid);
+    if (current && Date.now() - current.startedAt <= 60_000) {
+      return send({ text: '🧠 একটি Quiz ইতিমধ্যে চলছে! উত্তর দেওয়ার চেষ্টা করো। 👻' });
+    }
+    const item = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
+    activeQuizzes.set(groupJid, { ...item, startedAt: Date.now() });
+    return send({ text: `🧠 *HUJUR QUICK QUIZ*\n❓ ${item.question}\n⏳ সময়: ৬০ সেকেন্ড\nযে আগে সঠিক উত্তর দেবে, সে জিতবে! 👻` });
+  }
+
   if (command === '/myid') {
     return send({ text: `🆔 *YOUR WHATSAPP ID*\n━━━━━━━━━━━━━━━━━━\n${senderJid}\n━━━━━━━━━━━━━━━━━━` });
   }
