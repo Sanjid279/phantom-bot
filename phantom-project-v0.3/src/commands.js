@@ -65,19 +65,19 @@ export async function handleQuizAnswer(sock, msg, groupJid, senderJid, text) {
   if (!quiz) return false;
   if (Date.now() - quiz.startedAt > 60_000) {
     activeQuizzes.delete(groupJid);
-    await sock.sendMessage(groupJid, { text: '╭━━━〔 ⏳ 𝐐𝐔𝐈𝐙 𝐄𝐍𝐃𝐄𝐃 〕━━━╮\n│ সময় শেষ হয়ে গেছে!\n│ নতুন Quiz খেলতে /quiz লেখো।\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯' }, { quoted: msg });
+    await sock.sendMessage(groupJid, { text: '╭━━━〔 🧊 𝐐𝐔𝐈𝐙 𝐄𝐍𝐃𝐄𝐃 〕━━━╮\n│ সময় শেষ হয়ে গেছে!\n│ নতুন Quiz খেলতে /quiz লেখো।\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯' }, { quoted: msg });
     return true;
   }
   const answer = normalizeQuizAnswer(text);
   if (!quiz.answers.some(item => normalizeQuizAnswer(item) === answer)) {
     await sock.sendMessage(groupJid, {
-      text: '╭━━〔 ❌ 𝐍𝐎𝐓 𝐐𝐔𝐈𝐓𝐄! 〕━━╮\n│ উত্তরটি সঠিক হয়নি। আবার চেষ্টা করো!\n╰━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━╯'
+      text: '╭━━〔 🌀 𝐍𝐎𝐓 𝐐𝐔𝐈𝐓𝐄! 〕━━╮\n│ উত্তরটি সঠিক হয়নি। আবার চেষ্টা করো!\n╰━━━━ 🫧 𝐇𝐔𝐉𝐔𝐑 🫧 ━━━━╯'
     }, { quoted: msg });
     return true;
   }
   activeQuizzes.delete(groupJid);
   await sock.sendMessage(groupJid, {
-    text: `╭━━━〔 🏆 𝐐𝐔𝐈𝐙 𝐖𝐈𝐍𝐍𝐄𝐑 〕━━━╮\n│ 🎉 @${senderJid.split('@')[0]} জিতেছে!\n│ ✨ সঠিক উত্তর: *${quiz.answers[0]}*\n╰━━━━━━━━━━━━━━━━━━━━╯\n       𓆩 𝐇𝐔𝐉𝐔𝐑 · 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 𓆪`,
+    text: `╭━━━〔 💠 𝐐𝐔𝐈𝐙 𝐖𝐈𝐍𝐍𝐄𝐑 〕━━━╮\n│ 🎉 @${senderJid.split('@')[0]} জিতেছে!\n│ ✨ সঠিক উত্তর: *${quiz.answers[0]}*\n╰━━━━━━━━━━━━━━━━━━━━╯\n       𓆩🩵 𝐇𝐔𝐉𝐔𝐑 · 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩵𓆪`,
     mentions: [senderJid]
   }, { quoted: msg });
   return true;
@@ -125,7 +125,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     }
     const item = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
     activeQuizzes.set(groupJid, { ...item, startedAt: Date.now() });
-    return send({ text: `╭━━━〔 🟣 𝐇𝐔𝐉𝐔𝐑 𝐐𝐔𝐈𝐙 〕━━━╮\n│\n│ ❓ *${item.question}*\n│\n│ ⏳ সময়: ৬০ সেকেন্ড\n│ 🏆 যে আগে সঠিক উত্তর দেবে, সে জিতবে!\n│\n╰━━━━━━ ✦ 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 ✦ ━━━━━━╯` });
+    return send({ text: `╭━━━〔 🫧 𝐇𝐔𝐉𝐔𝐑 𝐐𝐔𝐈𝐙 〕━━━╮\n│\n│ ❓ *${item.question}*\n│\n│ ⏳ সময়: ৬০ সেকেন্ড\n│ 🏆 যে আগে সঠিক উত্তর দেবে, সে জিতবে!\n│\n╰━━━━━━ 🩵 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩵 ━━━━━━╯` });
   }
 
   if (command === '/badword') {
@@ -378,8 +378,8 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const countdown = bday ? formatBirthdayCountdown(bday) : null;
       const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
       const message = bday
-        ? '╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐀𝐑𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(bday) + '*\n│ ✨ তোমার বিশেষ দিন HUJUR-এর কাছে সংরক্ষিত।\n│\n│ ⏳ *পরের জন্মদিন বাকি*\n│ *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n│ *' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n│\n│ ✎ পরিবর্তন: /birthday DD/MM\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯'
-        : '╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ তোমার জন্মদিন এখনো সেট করা হয়নি।\n│\n│ 📅 তারিখ দিতে লিখো: /birthday DD/MM\n│ অথবা HUJUR-কে শুধু জন্মদিনের তারিখ বলো।\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯';
+        ? '╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐀𝐑𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(bday) + '*\n│ ✨ তোমার বিশেষ দিন HUJUR-এর কাছে সংরক্ষিত।\n│\n│ ⏳ *পরের জন্মদিন বাকি*\n│ *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n│ *' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n│\n│ ✎ পরিবর্তন: /birthday DD/MM\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯'
+        : '╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ তোমার জন্মদিন এখনো সেট করা হয়নি।\n│\n│ 📅 তারিখ দিতে লিখো: /birthday DD/MM\n│ অথবা HUJUR-কে শুধু জন্মদিনের তারিখ বলো।\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯';
       return send({ text: message });
     }
     const parsed = parseBirthday(arg);
@@ -387,13 +387,13 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
     setBirthday(groupJid, senderJid, parsed);
     const countdown = formatBirthdayCountdown(parsed);
     return send({ text:
-      '╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐒𝐀𝐕𝐄𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(parsed) + '*\n│ ⏳ পরের জন্মদিন বাকি:\n│ *' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\n│ *' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯' });
+      '╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐒𝐀𝐕𝐄𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(parsed) + '*\n│ ⏳ পরের জন্মদিন বাকি:\n│ *' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\n│ *' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯' });
   }
   if (command === '/leaderboard' || command === '/rank') {
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
       const target = getMember(groupJid, mention);
       return send({ text: target
-        ? `╭━━━〔 🏆 𝐌𝐄𝐌𝐁𝐄𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 👤 @${mention.split('@')[0]}\n│\n│ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${target.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(target.xp)}*\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯`
+        ? `╭━━━〔 💠 𝐌𝐄𝐌𝐁𝐄𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 👤 @${mention.split('@')[0]}\n│\n│ 🫐 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${target.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(target.xp)}*\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`
         : '🔎 Member data not found.', mentions: [mention] });
     }
     if (command === '/rank') {
@@ -401,7 +401,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
       return send({ text: own
-        ? `╭━━━〔 🏆 𝐘𝐎𝐔𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 🥇 𝐏𝐎𝐒𝐈𝐓𝐈𝐎𝐍: *#${position || '—'}*\n│\n│ 💎 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄: *${own.xp} XP*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(own.xp)}*\n╰━━━━━━ ✦ 𝐄𝐀𝐑𝐍 𝐘𝐎𝐔𝐑 𝐏𝐋𝐀𝐂𝐄 ✦ ━━━━━━╯`
+        ? `╭━━━〔 🦋 𝐘𝐎𝐔𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 🥇 𝐏𝐎𝐒𝐈𝐓𝐈𝐎𝐍: *#${position || '—'}*\n│\n│ 💎 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄: *${own.xp} XP*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(own.xp)}*\n╰━━━━━━ 🫐 𝐄𝐀𝐑𝐍 𝐘𝐎𝐔𝐑 𝐏𝐋𝐀𝐂𝐄 🫐 ━━━━━━╯`
         : '📊 Your rank data is not ready yet. Keep chatting to get started!' });
     }
     const top = getLeaderboard(groupJid, 10);
@@ -439,13 +439,13 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
     ];
     const lines = [...customBadges.map(name => `🏵️ *${name}* — Custom Badge`), ...badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`)];
     const unlocked = badges.filter(badge => badge.unlocked).length;
-    return send({ text: `╭━━ 🏅 *ACHIEVEMENTS* ━━╮\n${lines.join('\n')}\n╰━━━━━━━━━━━━━━━━━━╯\n🔓 Unlocked: *${unlocked}/${badges.length}*\n      ✦ *HUJUR HONOURS YOU*`, mentions: [senderJid] });
+    return send({ text: `╭━━━〔 🦋 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒 〕━━━╮\n${lines.join('\n')}\n╰━━━━━━ 🫧 𝐇𝐔𝐉𝐔𝐑 🫧 ━━━━━━╯\n🩵 Unlocked: *${unlocked}/${badges.length}*\n      ✦ *HUJUR HONOURS YOU*`, mentions: [senderJid] });
   }
 
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
     return send({ text: m
-      ? `╭━━━〔 🔵 𝐌𝐄𝐌𝐁𝐄𝐑 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 〕━━━╮\n│\n│ 👤 @${senderJid.split('@')[0]}\n│ ✦ 𝐌𝐄𝐌𝐁𝐄𝐑 · 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄\n│\n│ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${m.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(m.xp)}*\n│ 💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒: *${m.messages}*\n│\n╰━━━━━━ ✦ 𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯`
+      ? `╭━━━〔 🫧 𝐌𝐄𝐌𝐁𝐄𝐑 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 〕━━━╮\n│\n│ 👤 @${senderJid.split('@')[0]}\n│ 𓆩🩵𓆪 𝐌𝐄𝐌𝐁𝐄𝐑 · 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄\n│\n│ 🫐 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${m.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(m.xp)}*\n│ 💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒: *${m.messages}*\n│\n╰━━━━━━ 🩵 𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`
       : '🪪 Your profile is still empty. Start chatting and HUJUR will track your progress!', mentions: [senderJid] });
   }
   return null;
