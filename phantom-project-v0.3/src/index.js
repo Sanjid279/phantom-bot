@@ -248,7 +248,7 @@ You can also type: */birthday 04/02* 👻`,
       }
 
       // PHANTOM answers direct calls, and occasionally joins relevant group conversations.
-      if (isAIRequest(msg, text, sock.user?.id)) {
+      if (isAIRequest(msg, text, [sock.user?.id, sock.user?.lid])) {
         await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: true });
       } else if (shouldAIJoinConversation(groupJid, text)) {
         await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: false });
