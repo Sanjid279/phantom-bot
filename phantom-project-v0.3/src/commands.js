@@ -393,7 +393,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
       const target = getMember(groupJid, mention);
       return send({ text: target
-        ? `👤 *MEMBER RANK CARD*\n━━━━━━━━━━━━━━━━━━\n@${mention.split('@')[0]}\n⭐ XP: *${target.xp}*\n⚡ Level: *${levelFor(target.xp)}*`
+        ? `╭━━━ 🏆 *MEMBER RANK* ━━━╮\n│ 👤 @${mention.split('@')[0]}\n│ ⭐ XP: *${target.xp}*\n│ ⚡ Level: *${levelFor(target.xp)}*\n╰━━━━━━━━━━━━━━━━━━╯\n      ✦ *HUJUR · INNER CIRCLE*`
         : '🔎 Member data not found.', mentions: [mention] });
     }
     if (command === '/rank') {
@@ -401,7 +401,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
       return send({ text: own
-        ? `🏆 *YOUR RANK CARD*\n━━━━━━━━━━━━━━━━━━\n🥇 Position: *#${position || '—'}*\n⭐ Experience: *${own.xp} XP*\n⚡ Level: *${levelFor(own.xp)}*\n━━━━━━━━━━━━━━━━━━\nKeep showing up. Your rank is yours to earn. 👻`
+        ? `╭━━ 🏆 *YOUR RANK* ━━╮\n│ 🥇 Position: *#${position || '—'}*\n│ ⭐ Experience: *${own.xp} XP*\n│ ⚡ Level: *${levelFor(own.xp)}*\n╰━━━━━━━━━━━━━━━━━━╯\n   ✦ *EARN YOUR PLACE · HUJUR*`
         : '📊 Your rank data is not ready yet. Keep chatting to get started!' });
     }
     const top = getLeaderboard(groupJid, 10);
@@ -439,13 +439,13 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
     ];
     const lines = [...customBadges.map(name => `🏵️ *${name}* — Custom Badge`), ...badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`)];
     const unlocked = badges.filter(badge => badge.unlocked).length;
-    return send({ text: `🏅 *YOUR ACHIEVEMENTS*\n━━━━━━━━━━━━━━━━━━\n${lines.join('\n')}\n━━━━━━━━━━━━━━━━━━\nUnlocked: *${unlocked}/${badges.length}*\nKeep participating to unlock more. 👻`, mentions: [senderJid] });
+    return send({ text: `╭━━ 🏅 *ACHIEVEMENTS* ━━╮\n${lines.join('\n')}\n╰━━━━━━━━━━━━━━━━━━╯\n🔓 Unlocked: *${unlocked}/${badges.length}*\n      ✦ *HUJUR HONOURS YOU*`, mentions: [senderJid] });
   }
 
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
     return send({ text: m
-      ? `🪪 *YOUR HUJUR PROFILE*\n━━━━━━━━━━━━━━━━━━\n👤 Member: @${senderJid.split('@')[0]}\n⭐ Total XP: *${m.xp}*\n⚡ Current Level: *${levelFor(m.xp)}*\n💬 Messages: *${m.messages}*\n━━━━━━━━━━━━━━━━━━\n*Your presence builds the circle.* 👻`
+      ? `╭━━ 🔵 *MEMBER PROFILE* ━━╮\n│ 👤 Member: @${senderJid.split('@')[0]}\n│ ⭐ Total XP: *${m.xp}*\n│ ⚡ Current Level: *${levelFor(m.xp)}*\n│ 💬 Messages: *${m.messages}*\n╰━━━━━━━━━━━━━━━━━━╯\n   ✦ *THE INNER CIRCLE · HUJUR*`
       : '🪪 Your profile is still empty. Start chatting and HUJUR will track your progress!', mentions: [senderJid] });
   }
   return null;
