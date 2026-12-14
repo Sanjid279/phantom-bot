@@ -80,12 +80,12 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       const allowed = sameAccount(senderJid, ownerJid) ||
         await isGroupAdmin(sock, groupJid, senderJid);
       if (!allowed) {
-        return send({ text: '⛔ *ADMIN ACCESS ONLY*\\nOnly group admins and the Owner can change group posting permissions.' });
+        return send({ text: '⛔ *ADMIN ACCESS ONLY*\nOnly group admins and the Owner can change group posting permissions.' });
       }
       await sock.groupSettingUpdate(groupJid, command === '/lock' ? 'announcement' : 'not_announcement');
       return send({ text: command === '/lock'
-        ? '🔒 *THE INNER CIRCLE IS LOCKED*\\nOnly admins can send messages now. 👻'
-        : '🔓 *THE INNER CIRCLE IS OPEN*\\nEveryone can send messages again. Let the chaos resume! 👻' });
+        ? '🔒 *THE INNER CIRCLE IS LOCKED*\nOnly admins can send messages now. 👻'
+        : '🔓 *THE INNER CIRCLE IS OPEN*\nEveryone can send messages again. Let the chaos resume! 👻' });
     } catch (error) {
       console.error('PHANTOM group setting update failed:', error);
       return send({ text: '⚠️ I could not change the group setting. Make PHANTOM a group admin and try again.' });
@@ -145,8 +145,8 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
   if (command === '/daily') {
     const result = claimDailyReward(groupJid, senderJid);
     return send({ text: result.claimed
-      ? `🎁 *DAILY REWARD CLAIMED!*\\n━━━━━━━━━━━━━━━━━━\\n⭐ Reward: *+${result.reward} XP*\\n🔥 Current streak: *${result.streak} day(s)*\\n🏆 Total XP: *${result.xp}*\\n━━━━━━━━━━━━━━━━━━\\nCome back tomorrow to keep your streak alive! 👻`
-      : `⏳ *ALREADY CLAIMED!*\\n━━━━━━━━━━━━━━━━━━\\nYour daily reward is already collected.\\n🔥 Current streak: *${result.streak} day(s)*\\n⭐ Total XP: *${result.xp}*\\nCome back after midnight (Dhaka time). 👻` });
+      ? `🎁 *DAILY REWARD CLAIMED!*\n━━━━━━━━━━━━━━━━━━\n⭐ Reward: *+${result.reward} XP*\n🔥 Current streak: *${result.streak} day(s)*\n🏆 Total XP: *${result.xp}*\n━━━━━━━━━━━━━━━━━━\nCome back tomorrow to keep your streak alive! 👻`
+      : `⏳ *ALREADY CLAIMED!*\n━━━━━━━━━━━━━━━━━━\nYour daily reward is already collected.\n🔥 Current streak: *${result.streak} day(s)*\n⭐ Total XP: *${result.xp}*\nCome back after midnight (Dhaka time). 👻` });
   }
 
   if (command === '/achievements') {
@@ -163,7 +163,7 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
     ];
     const lines = badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`);
     const unlocked = badges.filter(badge => badge.unlocked).length;
-    return send({ text: `🏅 *YOUR ACHIEVEMENTS*\\n━━━━━━━━━━━━━━━━━━\\n${lines.join('\\n')}\\n━━━━━━━━━━━━━━━━━━\\nUnlocked: *${unlocked}/${badges.length}*\\nKeep participating to unlock more. 👻`, mentions: [senderJid] });
+    return send({ text: `🏅 *YOUR ACHIEVEMENTS*\n━━━━━━━━━━━━━━━━━━\n${lines.join('\n')}\n━━━━━━━━━━━━━━━━━━\nUnlocked: *${unlocked}/${badges.length}*\nKeep participating to unlock more. 👻`, mentions: [senderJid] });
   }
 
   if (command === '/profile' || command === '/level') {
