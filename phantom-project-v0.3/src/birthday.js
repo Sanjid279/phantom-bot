@@ -2,6 +2,7 @@ import {
   getBirthdays, getUnansweredBirthdayPrompts, markBirthdayReminded,
   hasBirthdayNotification, markBirthdayNotification
 } from './database.js';
+import { birthdayCard } from './cards.js';
 
 export function parseBirthday(text) {
   const banglaDigits = '০১২৩৪৫৬৭৮৯';
@@ -84,10 +85,7 @@ export async function runBirthdayChecks(sock) {
     if (![7, 1, 0].includes(days)) continue;
     if (hasBirthdayNotification(row.group_jid, row.user_jid, year, days)) continue;
 
-    const note = days === 0
-      ? `🌸💗🎀💗🌸\n╭━━━〔 💗 𝐇𝐀𝐏𝐏𝐘 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ 🎀 @${row.user_jid.split('@')[0]}\n│ 🎉 আজ তোমার বিশেষ দিন!\n│ Let the celebration begin!\n╰━━━━━━ 💗 𝐇𝐔𝐉𝐔𝐑 💗 ━━━━━━╯\n🌸💗━━━━━━━━━━━━💗🌸`
-      : `🌸💗🎀💗🌸\n╭━━━〔 🌸 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐎𝐔𝐍𝐓𝐃𝐎𝐖𝐍 〕━━━╮\n│ 🌷 @${row.user_jid.split('@')[0]}\n│ তোমার বিশেষ দিন আর ${days} দিন বাকি!\n╰━━━━━━ 💗 𝐇𝐔𝐉𝐔𝐑 💗 ━━━━━━╯\n🌸💗━━━━━━━━━━━━💗🌸`;
-    await sock.sendMessage(row.group_jid, {
+    const note = birthdayCard({\n      tag: row.user_jid.split('@')[0],\n      date: days === 0 ? '𝐓𝐎𝐃𝐀𝐘 𝐈𝐒 𝐘𝐎𝐔𝐑 𝐃𝐀𝐘' : days + ' দিন বাকি',\n      greeting: days === 0\n    });\n    await sock.sendMessage(row.group_jid, {
       text: note,
       mentions: [row.user_jid]
     });
