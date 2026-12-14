@@ -152,7 +152,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         try {
           if (!sameAccount(jid, sock.user?.id)) {
             await sock.sendMessage(id, {
-              text: `👋 *UNTIL NEXT TIME, @${jid.split('@')[0]}!*\nThe Inner Circle will keep your place warm. Take care out there. 👻`,
+              text: `╭━━━〔 🫧 𝐔𝐍𝐓𝐈𝐋 𝐍𝐄𝐗𝐓 𝐓𝐈𝐌𝐄 〕━━━╮\n│ 🩵 @${jid.split('@')[0]} গ্রুপ ছেড়ে গেছে।\n│ The Inner Circle will keep your place warm.\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`,
               mentions: [jid]
             });
           }
