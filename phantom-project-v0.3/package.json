@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "check": "node --check src/index.js && node --check src/commands.js && node --check src/database.js && node --check src/birthday.js && node --check src/ai.js && node --check src/community.js",
+    "check": "node --check src/index.js && node --check src/commands.js && node --check src/database.js && node --check src/birthday.js && node --check src/cards.js && node --check src/ai.js && node --check src/community.js",
     "test": "node --test"
   },
   "dependencies": {
