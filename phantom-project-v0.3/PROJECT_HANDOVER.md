@@ -127,3 +127,14 @@ These are blob SHAs from the source files fetched on 2026-12-14 (not a promise t
 5. Commit the smallest useful change.
 6. Tell the owner the commit was made and provide only the commands needed to pull/check.
 7. Wait for the owner's actual terminal result before claiming verification.
+
+
+## Royal card implementation update (2026-12-15)
+
+- Added `src/cards.js` with reusable compact WhatsApp card templates.
+- Wired Profile (Blue), Rank (Gold), Leaderboard (Orange), Welcome (Emerald), Goodbye (Silver), Quiz (Amethyst), Birthday (Pink), Group Summary (Teal), Warning (Crimson), Poll (Amber), Daily Reward (Gold), and Achievements (Amethyst) to themed cards.
+- Removed the automatic generic QUICK COMMANDS suffix from every command reply. Relevant card templates now show their own short command hints.
+- Updated birthday reminders/countdown greetings and the scheduled daily group summary to use their theme templates.
+- Kept welcome intro parsing compatible with the new stylized welcome heading.
+- Added `src/cards.js` to the `npm run check` syntax-check script.
+- These changes were committed to `main`; runtime behavior has not been tested in a live WhatsApp group. Owner should run `git pull --ff-only origin main` then `npm run check` before starting the bot.
