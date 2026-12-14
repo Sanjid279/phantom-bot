@@ -194,7 +194,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
       const quotedWelcome = contextInfo?.quotedMessage;
       const quotedText = quotedWelcome?.conversation ||
         quotedWelcome?.extendedTextMessage?.text || '';
-      if (quotedText.includes('WELCOME TO THE CIRCLE') || quotedText.includes('WELCOME TO THE GROUP')) {
+      if (quotedText.includes('WELCOME TO THE CIRCLE') || quotedText.includes('WELCOME TO THE GROUP') || quotedText.includes('𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄')) {
         const fields = {};
         const fieldOrder = ['name', 'home', 'age', 'study'];
         const aliasPattern = /(?:^|\s)(name|nam|nama|নাম|home|hometown|bari|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা|age|boyosh|boyos|বয়স|বয়স|study|sturdy|education|level|class|পড়াশোনা|পড়াশোনা|শিক্ষা|লেভেল|ক্লাস)\s*[:：=-]?\s*/gi;
