@@ -1,7 +1,9 @@
 const polls = new Map();
 
 export function createPoll(groupJid, question, options) {
-  const existing = polls.get(groupJid);\n  if (existing && Date.now() - existing.startedAt <= 24 * 60 * 60 * 1000) return false;\n  if (existing) polls.delete(groupJid);
+  const existing = polls.get(groupJid);
+  if (existing && Date.now() - existing.startedAt <= 24 * 60 * 60 * 1000) return false;
+  if (existing) polls.delete(groupJid);
   const cleanOptions = options.map(value => value.trim()).filter(Boolean).slice(0, 5);
   if (!question.trim() || cleanOptions.length < 2 || cleanOptions.length > 5) return false;
   polls.set(groupJid, { question: question.trim(), options: cleanOptions, votes: new Map(), startedAt: Date.now() });
