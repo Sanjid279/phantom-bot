@@ -70,6 +70,31 @@ CREATE TABLE IF NOT EXISTS daily_claims (
   PRIMARY KEY (group_jid, user_jid)
 );
 
+CREATE TABLE IF NOT EXISTS group_bad_words (
+  group_jid TEXT NOT NULL,
+  word TEXT NOT NULL,
+  PRIMARY KEY (group_jid, word)
+);
+CREATE TABLE IF NOT EXISTS custom_replies (
+  group_jid TEXT NOT NULL,
+  trigger_text TEXT NOT NULL,
+  reply_text TEXT NOT NULL,
+  PRIMARY KEY (group_jid, trigger_text)
+);
+CREATE TABLE IF NOT EXISTS member_badges (
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  badge TEXT NOT NULL,
+  PRIMARY KEY (group_jid, user_jid, badge)
+);
+CREATE TABLE IF NOT EXISTS group_activity_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_group_activity_time ON group_activity_log(group_jid, created_at);
+
 CREATE TABLE IF NOT EXISTS birthday_notifications (
   group_jid TEXT NOT NULL,
   user_jid TEXT NOT NULL,
@@ -325,4 +350,49 @@ export function getGroupStats(groupJid) {
       SUM(CASE WHEN messages > 0 THEN 1 ELSE 0 END) AS activeMembers
     FROM members WHERE group_jid = ?
   `).get(groupJid);
+}
+
+
+export function addBadWord(groupJid, word) {
+  const value = String(word || '').trim().toLowerCase();
+  if (!value || value.length > 60) return false;
+  return db.prepare('INSERT OR IGNORE INTO group_bad_words (group_jid, word) VALUES (?, ?)').run(groupJid, value).changes > 0;
+}
+export function removeBadWord(groupJid, word) {
+  return db.prepare('DELETE FROM group_bad_words WHERE group_jid = ? AND word = ?').run(groupJid, String(word || '').trim().toLowerCase()).changes > 0;
+}
+export function getBadWords(groupJid) {
+  return db.prepare('SELECT word FROM group_bad_words WHERE group_jid = ? ORDER BY word').all(groupJid).map(row => row.word);
+}
+export function addCustomReply(groupJid, trigger, reply) {
+  const key = String(trigger || '').trim().toLowerCase();
+  const value = String(reply || '').trim();
+  if (!key || !value || key.length > 80 || value.length > 500) return false;
+  db.prepare('INSERT INTO custom_replies (group_jid, trigger_text, reply_text) VALUES (?, ?, ?) ON CONFLICT(group_jid, trigger_text) DO UPDATE SET reply_text = excluded.reply_text').run(groupJid, key, value);
+  return true;
+}
+export function removeCustomReply(groupJid, trigger) {
+  return db.prepare('DELETE FROM custom_replies WHERE group_jid = ? AND trigger_text = ?').run(groupJid, String(trigger || '').trim().toLowerCase()).changes > 0;
+}
+export function getCustomReplies(groupJid) {
+  return db.prepare('SELECT trigger_text, reply_text FROM custom_replies WHERE group_jid = ? ORDER BY trigger_text').all(groupJid);
+}
+export function addMemberBadge(groupJid, userJid, badge) {
+  const value = String(badge || '').trim().slice(0, 40);
+  if (!value) return false;
+  return db.prepare('INSERT OR IGNORE INTO member_badges (group_jid, user_jid, badge) VALUES (?, ?, ?)').run(groupJid, userJid, value).changes > 0;
+}
+export function getMemberBadges(groupJid, userJid) {
+  return db.prepare('SELECT badge FROM member_badges WHERE group_jid = ? AND user_jid = ? ORDER BY badge').all(groupJid, userJid).map(row => row.badge);
+}
+export function logGroupActivity(groupJid, userJid) {
+  const now = Date.now();
+  db.prepare('INSERT INTO group_activity_log (group_jid, user_jid, created_at) VALUES (?, ?, ?)').run(groupJid, userJid, now);
+  db.prepare('DELETE FROM group_activity_log WHERE group_jid = ? AND created_at < ?').run(groupJid, now - 7 * 24 * 60 * 60 * 1000);
+}
+export function getGroupActivitySummary(groupJid, hours = 24) {
+  const since = Date.now() - Math.max(1, Math.min(168, hours)) * 60 * 60 * 1000;
+  const totals = db.prepare('SELECT COUNT(*) AS messages, COUNT(DISTINCT user_jid) AS members FROM group_activity_log WHERE group_jid = ? AND created_at >= ?').get(groupJid, since);
+  const top = db.prepare('SELECT user_jid, COUNT(*) AS messages FROM group_activity_log WHERE group_jid = ? AND created_at >= ? GROUP BY user_jid ORDER BY messages DESC LIMIT 3').all(groupJid, since);
+  return { ...totals, top };
 }
