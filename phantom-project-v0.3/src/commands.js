@@ -142,7 +142,7 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
     if (!mention) return send({ text: 'ব্যবহার: /warn @member কারণ' });
     const reason = arg.replace(/@\\d+/g, '').trim() || 'কারণ উল্লেখ করা হয়নি';
     const warnings = addMemberWarning(groupJid, mention, reason, senderJid);
-    return send({ text: `⚠️ *HUJUR WARNING #${warnings.length}*
+    return send({ text: `⚠️ *HUJUR WARNING #${warnings.count}*
 @ ${mention.split('@')[0]}-কে Warning দেওয়া হয়েছে।
 📝 কারণ: ${reason}
 👑 Owner-এর কাছে Warning সংরক্ষিত থাকবে।`, mentions: [mention] });
