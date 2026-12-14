@@ -114,9 +114,9 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       '🎂 বয়স: ' + (intro?.age || 'এখনো দেওয়া হয়নি')
     ];
     const birthdayLine = birthday
-      ? '\\n🎂 জন্মদিন: *' + birthdayLabel(birthday) + '*\\n⏳ বাকি: *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা · ' + fmt(countdown.minutes) + ' মিনিট*'
-      : '\\n🎂 জন্মদিন: এখনো দেওয়া হয়নি';
-    return send({ text: '🪪 *তোমার INTRO CARD*\\n━━━━━━━━━━━━━━━━━━\\n' + lines.join('\\n') + birthdayLine + '\\n━━━━━━━━━━━━━━━━━━\\nতথ্য পরিবর্তন করতে Welcome Message-এর রিপ্লাই দাও। 👻' });
+      ? '\n🎂 জন্মদিন: *' + birthdayLabel(birthday) + '*\n⏳ বাকি: *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা · ' + fmt(countdown.minutes) + ' মিনিট*'
+      : '\n🎂 জন্মদিন: এখনো দেওয়া হয়নি';
+    return send({ text: '🪪 *তোমার INTRO CARD*\n━━━━━━━━━━━━━━━━━━\n' + lines.join('\n') + birthdayLine + '\n━━━━━━━━━━━━━━━━━━\nতথ্য পরিবর্তন করতে Welcome Message-এর রিপ্লাই দাও। 👻' });
   }
 
   if (command === '/birthday') {
