@@ -91,8 +91,11 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
 
   const contents = [...history, { role: 'user', parts: [{ text: userPrompt }] }];
 
+  let response;
+  let data;
+
   try {
-    const response = await fetch(API_URL, {
+    response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
       body: JSON.stringify({
@@ -102,34 +105,70 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
       }),
       signal: AbortSignal.timeout(20_000)
     });
-
-    const data = await response.json();
-    if (!response.ok) {
-      console.error('PHANTOM AI request failed:', data?.error?.message || 'HTTP ' + response.status);
-      if (direct) {
-        const userMessage = response.status === 429
-          ? '👻 Easy there! My AI brain needs a short cooldown. Try again in a little while.'
-          : '👻 My AI connection is having trouble right now. Try again shortly.';
-        await sock.sendMessage(groupJid, { text: userMessage }, { quoted: msg });
-      }
-      return;
-    }
-
-    const answer = data?.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
-    if (!answer || answer === SILENT_TOKEN || answer.includes(SILENT_TOKEN)) return;
-
-    histories.set(groupJid, [
-      ...contents,
-      { role: 'model', parts: [{ text: answer }] }
-    ].slice(-MAX_HISTORY_MESSAGES));
-
-    await sock.sendMessage(groupJid, { text: answer }, direct ? { quoted: msg } : undefined);
   } catch (error) {
-    console.error('PHANTOM AI error:', error.message);
+    console.error('PHANTOM AI network request failed:', {
+      name: error.name,
+      message: error.message,
+      cause: error.cause?.message || null,
+      code: error.cause?.code || error.code || null
+    });
+    if (direct) {
+      const timeout = error.name === 'TimeoutError' || error.name === 'AbortError';
+      await sock.sendMessage(groupJid, {
+        text: timeout
+          ? '👻 Gemini is taking too long to answer. Give me a moment and try again.'
+          : '👻 I cannot reach Gemini right now. The connection seems unstable; try again shortly.'
+      }, { quoted: msg }).catch(sendError => {
+        console.error('PHANTOM AI fallback message failed:', sendError.message);
+      });
+    }
+    return;
+  }
+
+  try {
+    data = await response.json();
+  } catch (error) {
+    console.error('PHANTOM AI returned invalid JSON:', error.message);
     if (direct) {
       await sock.sendMessage(groupJid, {
-        text: '👻 My thoughts got tangled for a moment. Try again shortly.'
-      }, { quoted: msg });
+        text: '👻 Gemini sent an unreadable response. Try again shortly.'
+      }, { quoted: msg }).catch(sendError => {
+        console.error('PHANTOM AI fallback message failed:', sendError.message);
+      });
     }
+    return;
+  }
+
+  if (!response.ok) {
+    console.error('PHANTOM AI request failed:', {
+      status: response.status,
+      message: data?.error?.message || 'Unknown Gemini API error',
+      statusText: response.statusText
+    });
+    if (direct) {
+      const userMessage = response.status === 429
+        ? '👻 Easy there! My AI brain needs a short cooldown. Try again in a little while.'
+        : response.status === 401 || response.status === 403
+          ? '👻 My AI access needs attention. Please ask the bot owner to check the Gemini API configuration.'
+          : '👻 My AI connection is having trouble right now. Try again shortly.';
+      await sock.sendMessage(groupJid, { text: userMessage }, { quoted: msg }).catch(sendError => {
+        console.error('PHANTOM AI error message failed:', sendError.message);
+      });
+    }
+    return;
+  }
+
+  const answer = data?.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
+  if (!answer || answer === SILENT_TOKEN || answer.includes(SILENT_TOKEN)) return;
+
+  histories.set(groupJid, [
+    ...contents,
+    { role: 'model', parts: [{ text: answer }] }
+  ].slice(-MAX_HISTORY_MESSAGES));
+
+  try {
+    await sock.sendMessage(groupJid, { text: answer }, direct ? { quoted: msg } : undefined);
+  } catch (error) {
+    console.error('PHANTOM AI generated a reply but WhatsApp delivery failed:', error.message);
   }
 }
