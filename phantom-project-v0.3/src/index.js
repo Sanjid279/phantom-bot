@@ -39,7 +39,7 @@ const LINK_WARNINGS = {
     '👀 *2nd WARNING*\nলিংকটা মুছে দিলাম, এবার নিজের সম্মানটাও বাঁচাও বন্ধু!'
   ],
   3: [
-    '🚨 *3rd WARNING*\nএই যে Link Minister, আরেকবার দিলে PHANTOM-এর সঙ্গে মিটিং বসবে! 👻',
+    '🚨 *3rd WARNING*\nএই যে Link Minister, আরেকবার দিলে HUJUR-এর সঙ্গে মিটিং বসবে! 👻',
     '🤣 *3rd WARNING*\nতোমার লিংক-প্রেম দেখে মনে হচ্ছে Wi-Fi-ই তোমার আত্মীয়!',
     '👻 *3rd WARNING*\nদোস্ত, শেষবারের মতো বলছি—লিংক না, এবার একটু শান্তি ছড়াও!'
   ]
@@ -80,14 +80,14 @@ async function startBot() {
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
   if (qr && !state.creds.registered) {
-    console.log('PHANTOM QR CODE: Scan using WhatsApp Linked Devices');
+    console.log('HUJUR QR CODE: Scan using WhatsApp Linked Devices');
     qrcode.generate(qr, { small: true });
   }
 
   if (connection === 'open') {
-    console.log('PHANTOM connected successfully.');
+    console.log('HUJUR connected successfully.');
     if (birthdayInterval) clearInterval(birthdayInterval);
-    runBirthdayChecks(sock).catch(error => console.error('PHANTOM birthday check failed:', error));
+    runBirthdayChecks(sock).catch(error => console.error('HUJUR birthday check failed:', error));
     birthdayInterval = setInterval(() => runBirthdayChecks(sock).catch(console.error), 60 * 60 * 1000);
   }
 
@@ -112,7 +112,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         : participant?.id || participant?.phoneNumber;
 
       if (typeof jid !== 'string' || !jid.includes('@')) {
-        console.error('PHANTOM: Invalid group participant payload:', participant);
+        console.error('HUJUR: Invalid group participant payload:', participant);
         continue;
       }
 
@@ -125,7 +125,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
             });
           }
         } catch (error) {
-          console.error('PHANTOM: Could not send goodbye message:', error);
+          console.error('HUJUR: Could not send goodbye message:', error);
         }
         continue;
       }
@@ -134,11 +134,11 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *তোমার জন্মদিন কবে?*\n*৪ ফেব্রুয়ারি* অথবা *০৪/০২* এভাবে তারিখ লিখে জানাও।\nPHANTOM তোমার বিশেষ দিনটি মনে রাখবে! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/d — Daily\n/a — Achievements\n/h — Help`,
+          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *তোমার জন্মদিন কবে?*\n*৪ ফেব্রুয়ারি* অথবা *০৪/০২* এভাবে তারিখ লিখে জানাও।\nHUJUR তোমার বিশেষ দিনটি মনে রাখবে! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/d — Daily\n/a — Achievements\n/h — Help`,
           mentions: [jid]
         });
       } catch (error) {
-        console.error('PHANTOM: Could not process new group member:', error);
+        console.error('HUJUR: Could not process new group member:', error);
       }
     }
   });
@@ -178,7 +178,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
             try {
               await sock.sendMessage(groupJid, { delete: msg.key });
             } catch (deleteError) {
-              console.error('PHANTOM: Could not delete link. Make the bot a group admin:', deleteError);
+              console.error('HUJUR: Could not delete link. Make the bot a group admin:', deleteError);
             }
             const warningCount = addLinkWarning(groupJid, senderJid);
             const warning = warningCount === 1
@@ -197,16 +197,16 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
                   text: '👢 *LINK RULE: MEMBER REMOVED*\\nতিনবার সতর্ক করার পরও লিংক শেয়ার করায় সদস্যটিকে গ্রুপ থেকে সরানো হয়েছে।'
                 });
               } catch (kickError) {
-                console.error('PHANTOM: Could not remove link violator. Check bot admin permissions and WhatsApp group role hierarchy:', kickError);
+                console.error('HUJUR: Could not remove link violator. Check bot admin permissions and WhatsApp group role hierarchy:', kickError);
                 await sock.sendMessage(groupJid, {
-                  text: '⚠️ তিনটি Warning দেওয়া হয়েছে, কিন্তু সদস্যটিকে Remove করতে পারিনি। PHANTOM-এর Admin permission পরীক্ষা করো।'
+                  text: '⚠️ তিনটি Warning দেওয়া হয়েছে, কিন্তু সদস্যটিকে Remove করতে পারিনি। HUJUR-এর Admin permission পরীক্ষা করো।'
                 });
               }
             }
             continue;
           }
         } catch (error) {
-          console.error('PHANTOM: Link moderation check failed:', error);
+          console.error('HUJUR: Link moderation check failed:', error);
         }
       }
 
@@ -220,7 +220,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
             try {
               await sock.sendMessage(groupJid, { delete: msg.key });
             } catch (deleteError) {
-              console.error('PHANTOM: Could not delete spam. Make the bot a group admin:', deleteError);
+              console.error('HUJUR: Could not delete spam. Make the bot a group admin:', deleteError);
             }
             await sock.sendMessage(groupJid, {
               text: '🚫 *ANTI-SPAM WARNING*\nPlease slow down. Repeated messages and flooding are not allowed in THE INNER CIRCLE. 👻',
@@ -229,7 +229,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
             continue;
           }
         } catch (error) {
-          console.error('PHANTOM: Anti-spam check failed:', error);
+          console.error('HUJUR: Anti-spam check failed:', error);
         }
       }
 
@@ -249,7 +249,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
             text: `🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*
 ━━━━━━━━━━━━━━━━━━
 🎂 জন্মদিন: *${fmt(day)} ${monthName}*
-✨ তোমার বিশেষ দিনটি PHANTOM মনে রাখবে।
+✨ তোমার বিশেষ দিনটি HUJUR মনে রাখবে।
 
 ⏳ *পরের জন্মদিন বাকি*
 *${fmt(countdown.days)} দিন · ${fmt(countdown.hours)} ঘণ্টা*
@@ -268,7 +268,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         }
       }
 
-      // PHANTOM answers direct calls, and occasionally joins relevant group conversations.
+      // HUJUR answers direct calls, and occasionally joins relevant group conversations.
       if (isAIRequest(msg, text, [sock.user?.id, sock.user?.lid])) {
         await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: true });
       } else if (shouldAIJoinConversation(groupJid, text)) {
@@ -277,10 +277,10 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
     }
   });
 
-  console.log('PHANTOM is starting. Pairing-code setup is the next step.');
+  console.log('HUJUR is starting. Pairing-code setup is the next step.');
 }
 
 startBot().catch(error => {
-  console.error('Could not start PHANTOM:', error);
+  console.error('Could not start HUJUR:', error);
   process.exitCode = 1;
 });
