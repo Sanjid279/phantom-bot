@@ -39,6 +39,14 @@ CREATE TABLE IF NOT EXISTS link_warnings (
 );
 
 
+CREATE TABLE IF NOT EXISTS daily_activity (
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  activity_date TEXT NOT NULL,
+  xp INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (group_jid, user_jid, activity_date)
+);
+
 CREATE TABLE IF NOT EXISTS daily_claims (
   group_jid TEXT NOT NULL,
   user_jid TEXT NOT NULL,
@@ -74,21 +82,45 @@ export function ensureMember(groupJid, userJid) {
   return getMemberStmt.get(groupJid, userJid);
 }
 
-export function recordMessage(groupJid, userJid, cooldownSeconds = 60, earnXp = true) {
+export function recordMessage(groupJid, userJid, cooldownSeconds = 60, earnXp = true, earnDailyXp = true) {
   const now = Math.floor(Date.now() / 1000);
   ensureMember(groupJid, userJid);
   addMessageStmt.run(groupJid, userJid);
   const member = getMemberStmt.get(groupJid, userJid);
 
   // Commands count as messages but never award XP.
-  if (!earnXp) return { earned: 0, member };
+  if (!earnXp) return { earned: 0, dailyEarned: 0, member };
 
+  let earned = 0;
   if (now - member.last_xp_at >= cooldownSeconds) {
     addXpStmt.run(1, now, groupJid, userJid);
-    return { earned: 1, member: getMemberStmt.get(groupJid, userJid) };
+    earned = 1;
   }
-  return { earned: 0, member };
+
+  let dailyEarned = 0;
+  if (earnDailyXp) {
+    const today = dhakaDateKey();
+    db.prepare(`
+      INSERT INTO daily_activity (group_jid, user_jid, activity_date, xp)
+      VALUES (?, ?, ?, 1)
+      ON CONFLICT(group_jid, user_jid, activity_date)
+      DO UPDATE SET xp = xp + 1
+    `).run(groupJid, userJid, today);
+    dailyEarned = 1;
+  }
+
+  return { earned, dailyEarned, member: getMemberStmt.get(groupJid, userJid) };
 }
+
+export function getDailyLeaderboard(groupJid, limit = 3) {
+  return db.prepare(`
+    SELECT user_jid, xp FROM daily_activity
+    WHERE group_jid = ? AND activity_date = ?
+    ORDER BY xp DESC, user_jid ASC
+    LIMIT ?
+  `).all(groupJid, dhakaDateKey(), limit);
+}
+
 
 export function getMember(groupJid, userJid) {
   return getMemberStmt.get(groupJid, userJid) ?? null;
