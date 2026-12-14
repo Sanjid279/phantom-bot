@@ -198,7 +198,10 @@ export function addMemberWarning(groupJid, userJid, reason, warnedBy) {
   db.prepare(
     'INSERT INTO member_warnings (group_jid, user_jid, reason, warned_by, created_at) VALUES (?, ?, ?, ?, ?)'
   ).run(groupJid, userJid, reason || null, warnedBy, Date.now());
-  return getMemberWarnings(groupJid, userJid);
+  const count = db.prepare(
+    'SELECT COUNT(*) AS count FROM member_warnings WHERE group_jid = ? AND user_jid = ?'
+  ).get(groupJid, userJid).count;
+  return { count, warnings: getMemberWarnings(groupJid, userJid) };
 }
 
 export function getMemberWarnings(groupJid, userJid, limit = 10) {
