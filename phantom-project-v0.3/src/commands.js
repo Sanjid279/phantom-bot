@@ -32,7 +32,7 @@ async function isGroupAdmin(sock, groupJid, senderJid) {
 export function detectNaturalCommand(text) {
   const value = String(text || '').toLowerCase().replace(/[!?.,،؟]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!value || value.startsWith('/')) return null;
-  if (/(?:\bwhen\s+is\s+my\s+birthday\b|\bwhat(?:'s| is)\s+my\s+birthday\b|\bmy\s+birthday\b|\bamar\s+birthday\s+kobe\b|\bamar\s+jonmodin\s+kobe\b|আমার\s*জন্মদিন\s*কবে|আমার\s*বার্থডে\s*কবে)/i.test(value)) return '/birthday';
+  if (/(?:\bwhen\s+is\s+my\s+birthday\b|\bwhat(?:'s| is)\s+my\s+birthday\b|\bmy\s+birthday\b|\bamar\s+(?:birthday|birth ?day|jonmodin|jormodin|jonomdin|jonmo ?din|jormo ?din)\s+kobe\b|আমার\s*(?:জন্মদিন|জন্ম\s*দিন|বার্থডে)\s*কবে)/i.test(value)) return '/birthday';
   if (/(?:\bmy\s+rank\b|\bwhat(?:'s| is)\s+my\s+rank\b|\bamar\s+rank\s+koto\b|\bamar\s+rank\b|আমার\s*(?:র‍্যাঙ্ক|র‍্যাংক|র‍্যাঙ্কিং)\s*(?:কত|কী)|আমার\s*অবস্থান\s*কত)/i.test(value)) return '/rank';
   if (/(?:\bshow\s+my\s+profile\b|\bmy\s+profile\b|\bamar\s+profile\b|\bamar\s+profile\s+dekhao\b|আমার\s*প্রোফাইল\s*(?:দেখাও|দেখতে চাই)?|আমার\s*প্রোফাইলটা?)/i.test(value)) return '/profile';
   return null;
