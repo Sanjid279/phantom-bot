@@ -29,8 +29,8 @@ export function parseBirthday(text) {
     else { day = a; month = b; }
   } else {
     const monthPattern = Object.keys(monthNames).sort((a, b) => b.length - a.length).join('|');
-    const beforeMonth = new RegExp('(?:^|\\b)(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + monthPattern + ')(?=\\b|\\s|$)', 'i');
-    const afterMonth = new RegExp('(?:^|\\b)(' + monthPattern + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=\\b|\\s|$)', 'i');
+    const beforeMonth = new RegExp('(?:^|[^a-z0-9])([0-9]{1,2})(?:st|nd|rd|th)?\\s+(' + monthPattern + ')(?=$|[^a-z])', 'i');
+    const afterMonth = new RegExp('(?:^|[^a-z])(' + monthPattern + ')\\s+([0-9]{1,2})(?:st|nd|rd|th)?(?=$|[^0-9])', 'i');
     const named = s.match(beforeMonth) || s.match(afterMonth);
     if (!named) return null;
     if (/^\d/.test(named[1])) {
