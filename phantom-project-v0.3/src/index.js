@@ -138,15 +138,14 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
 
 Before joining the chaos, give us a little intro! 😄
 
-*তোমার পরিচয় দাও:*
+*এই মেসেজের Reply দিয়ে লিখো:*
 - Name:
 - Home:
 - Age:
 - Study:
+- Birthday: 15 February
 
-🎂 *Birthday সেট করতে লিখো:* \`/birthday 15 February\`
-
-HUJUR তোমার পরিচয় মনে রাখবে, আর Birthday Reminder ও Countdown-এর দায়িত্বও নেবে! 👻`,
+HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করবে। পরে একই Welcome Message-এর Reply দিয়ে আপডেট করতে পারবে! 👻`,
           mentions: [jid]
         });
       } catch (error) {
@@ -176,13 +175,13 @@ HUJUR তোমার পরিচয় মনে রাখবে, আর Birthday
       if (quotedText.includes('WELCOME TO THE GROUP')) {
         const fields = {};
         const labels = [
-          ['name', /^(?:name|নাম)\\s*[:：-]\\s*(.+)$/i],
-          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\\s*[:：-]\\s*(.+)$/i],
-          ['age', /^(?:age|বয়স|বয়স)\\s*[:：-]\\s*(.+)$/i],
-          ['study', /^(?:study|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\\s*[:：-]\\s*(.+)$/i]
+          ['name', /^(?:name|নাম)\s*[:：-]\s*(.+)$/i],
+          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\s*[:：-]\s*(.+)$/i],
+          ['age', /^(?:age|বয়স|বয়স)\s*[:：-]\s*(.+)$/i],
+          ['study', /^(?:study|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\s*[:：-]\s*(.+)$/i]
         ];
-        for (const line of text.split(/\\r?\\n/)) {
-          const clean = line.trim().replace(/^[•*-]\\s*/, '');
+        for (const line of text.split(/\r?\n/)) {
+          const clean = line.trim().replace(/^[•*-]\s*/, '');
           for (const [key, pattern] of labels) {
             const match = clean.match(pattern);
             if (match) fields[key] = match[1].trim();
@@ -194,8 +193,8 @@ HUJUR তোমার পরিচয় মনে রাখবে, আর Birthday
           if (hasIntroFields) setIntro(groupJid, senderJid, fields);
           if (birthday) setBirthday(groupJid, senderJid, birthday);
           await sock.sendMessage(groupJid, {
-            text: '✅ *তোমার Intro আপডেট হয়েছে!*\\n/intro লিখে নিজের Intro Card দেখো। 👻' +
-              (birthday ? '\\n🎂 Birthday-ও সংরক্ষণ করা হয়েছে!' : ''),
+            text: '✅ *তোমার Intro আপডেট হয়েছে!*\n/intro লিখে নিজের Intro Card দেখো। 👻' +
+              (birthday ? '\n🎂 Birthday-ও সংরক্ষণ করা হয়েছে!' : ''),
             mentions: [senderJid]
           }, { quoted: msg });
           continue;
