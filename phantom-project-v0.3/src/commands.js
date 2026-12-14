@@ -55,7 +55,7 @@ const QUIZ_QUESTIONS = [
 const activeQuizzes = new Map();
 
 function normalizeQuizAnswer(value) {
-  return String(value || '').toLowerCase().replace(/[!?.,،؟]/g, '').replace(/\\s+/g, '').trim();
+  return String(value || '').toLowerCase().replace(/[!?.,،؟]/g, '').replace(/\s+/g, '').trim();
 }
 
 export async function handleQuizAnswer(sock, msg, groupJid, senderJid, text) {
