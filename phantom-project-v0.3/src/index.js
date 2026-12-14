@@ -231,7 +231,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
           const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
           const countdown = formatBirthdayCountdown(birthday);
           await sock.sendMessage(groupJid, {
-            text: \`🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*
+            text: `🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*
 ━━━━━━━━━━━━━━━━━━
 🎂 জন্মদিন: *\${day} \${monthName}*
 ✨ তোমার বিশেষ দিনটি PHANTOM মনে রাখবে।
@@ -240,14 +240,14 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
 *\${fmt(countdown.days)} দিন · \${fmt(countdown.hours)} ঘণ্টা*
 *\${fmt(countdown.minutes)} মিনিট · \${fmt(countdown.seconds)} সেকেন্ড*
 ━━━━━━━━━━━━━━━━━━
-উদযাপনের প্রস্তুতি শুরু হয়ে গেল! 👻🎈\`,
+উদযাপনের প্রস্তুতি শুরু হয়ে গেল! 👻🎈`,
             mentions: [senderJid]
           }, { quoted: msg });
         } else if (birthdayIntent) {
           await sock.sendMessage(groupJid, {
-            text: \`🎂 জন্মদিনের কথা বুঝেছি, কিন্তু তারিখটা বুঝতে পারিনি। 😅
+            text: `🎂 জন্মদিনের কথা বুঝেছি, কিন্তু তারিখটা বুঝতে পারিনি। 😅
 *৪ ফেব্রুয়ারি* অথবা *০৪/০২* এভাবে লিখে দাও।
-চাইলে */birthday 04/02* লিখতেও পারো। 👻\`,
+চাইলে */birthday 04/02* লিখতেও পারো। 👻`,
             mentions: [senderJid]
           }, { quoted: msg });
         }
