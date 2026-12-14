@@ -85,7 +85,12 @@ export async function runBirthdayChecks(sock) {
     if (![7, 1, 0].includes(days)) continue;
     if (hasBirthdayNotification(row.group_jid, row.user_jid, year, days)) continue;
 
-    const note = birthdayCard({\n      tag: row.user_jid.split('@')[0],\n      date: days === 0 ? '𝐓𝐎𝐃𝐀𝐘 𝐈𝐒 𝐘𝐎𝐔𝐑 𝐃𝐀𝐘' : days + ' দিন বাকি',\n      greeting: days === 0\n    });\n    await sock.sendMessage(row.group_jid, {
+    const note = birthdayCard({
+      tag: row.user_jid.split('@')[0],
+      date: days === 0 ? '𝐓𝐎𝐃𝐀𝐘 𝐈𝐒 𝐘𝐎𝐔𝐑 𝐃𝐀𝐘' : days + ' দিন বাকি',
+      greeting: days === 0
+    });
+    await sock.sendMessage(row.group_jid, {
       text: note,
       mentions: [row.user_jid]
     });
