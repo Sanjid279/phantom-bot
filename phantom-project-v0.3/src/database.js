@@ -210,6 +210,12 @@ export function getMemberWarnings(groupJid, userJid, limit = 10) {
   ).all(groupJid, userJid, limit);
 }
 
+export function resetMemberWarnings(groupJid, userJid) {
+  return db.prepare(
+    'DELETE FROM member_warnings WHERE group_jid = ? AND user_jid = ?'
+  ).run(groupJid, userJid).changes;
+}
+
 export function addLinkWarning(groupJid, userJid) {
   const now = Date.now();
   db.prepare(`
