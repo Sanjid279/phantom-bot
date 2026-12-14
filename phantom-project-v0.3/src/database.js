@@ -315,3 +315,14 @@ export function setGroupRules(groupJid, rules) {
   `).run(groupJid, rules, Date.now());
   return rules;
 }
+
+
+export function getGroupStats(groupJid) {
+  return db.prepare(`
+    SELECT
+      COUNT(*) AS totalMembers,
+      COALESCE(SUM(messages), 0) AS totalMessages,
+      SUM(CASE WHEN messages > 0 THEN 1 ELSE 0 END) AS activeMembers
+    FROM members WHERE group_jid = ?
+  `).get(groupJid);
+}
