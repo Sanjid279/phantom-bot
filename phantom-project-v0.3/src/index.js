@@ -175,17 +175,31 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
       if (quotedText.includes('WELCOME TO THE GROUP')) {
         const fields = {};
         const labels = [
-          ['name', /^(?:name|নাম)\s*[:：-]?\s*(.+)$/i],
-          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\s*[:：-]?\s*(.+)$/i],
-          ['age', /^(?:age|বয়স|বয়স)\s*[:：-]?\s*(.+)$/i],
-          ['study', /^(?:study|sturdy|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\s*[:：-]?\s*(.+)$/i]
+          ['name', /^(?:name|নাম)\\s*[:：-]?\\s*(.*)$/i],
+          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\\s*[:：-]?\\s*(.*)$/i],
+          ['age', /^(?:age|বয়স|বয়স)\\s*[:：-]?\\s*(.*)$/i],
+          ['study', /^(?:study|sturdy|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\\s*[:：-]?\\s*(.*)$/i]
         ];
-        for (const line of text.split(/\r?\n/)) {
-          const clean = line.trim().replace(/^[•*-]\s*/, '');
+        const plainValues = [];
+        for (const line of text.split(/\\r?\\n/)) {
+          const clean = line.trim().replace(/^[•*-]\\s*/, '');
+          if (!clean) continue;
+          let matched = false;
           for (const [key, pattern] of labels) {
             const match = clean.match(pattern);
-            if (match) fields[key] = match[1].trim();
+            if (match) {
+              if (match[1].trim()) fields[key] = match[1].trim();
+              matched = true;
+              break;
+            }
           }
+          if (!matched && !parseBirthday(clean)) plainValues.push(clean);
+        }
+        // Also accept a simple four-line reply: Name, Home, Age, Study.
+        const fieldOrder = ['name', 'home', 'age', 'study'];
+        for (let i = 0; i < fieldOrder.length && i < plainValues.length; i++) {
+          const key = fieldOrder[i];
+          if (!fields[key]) fields[key] = plainValues[i];
         }
         const birthday = parseBirthday(text);
         const hasIntroFields = Object.keys(fields).length > 0;
