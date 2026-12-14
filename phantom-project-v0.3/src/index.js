@@ -134,7 +134,19 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `👻 *WELCOME TO THE INNER CIRCLE, @${jid.split('@')[0]}!*\n━━━━━━━━━━━━━━━━━━\nGlad to have you here. Your story starts now. ✨\n\n🎂 *তোমার জন্মদিন কবে?*\n*৪ ফেব্রুয়ারি* অথবা *০৪/০২* এভাবে তারিখ লিখে জানাও।\nHUJUR তোমার বিশেষ দিনটি মনে রাখবে! 🎉\n\n⚡ *QUICK COMMANDS*\n/r — Rank\n/b — Birthday\n/le — Leaderboard\n/p — Profile\n/d — Daily\n/a — Achievements\n/h — Help`,
+          text: `👻 *WELCOME TO THE GROUP, @${jid.split('@')[0]}!*
+
+Before joining the chaos, give us a little intro! 😄
+
+*তোমার পরিচয় দাও:*
+- Name:
+- Home:
+- Age:
+- Study:
+
+🎂 *Birthday সেট করতে লিখো:* \`/birthday 15 February\`
+
+HUJUR তোমার পরিচয় মনে রাখবে, আর Birthday Reminder ও Countdown-এর দায়িত্বও নেবে! 👻`,
           mentions: [jid]
         });
       } catch (error) {
