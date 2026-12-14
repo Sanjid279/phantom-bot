@@ -73,7 +73,7 @@ function birthdayCountdown(monthDay) {
 export async function runBirthdayChecks(sock) {
   for (const row of getUnansweredBirthdayPrompts()) {
     await sock.sendMessage(row.group_jid, {
-      text: `🎂 @${row.user_jid.split('@')[0]} *PHANTOM BIRTHDAY REMINDER*\nI haven't got your birthday yet! 😅\nSend it in *DD/MM* format whenever you're ready. 👻`,
+      text: `🎂 @${row.user_jid.split('@')[0]} *HUJUR BIRTHDAY REMINDER*\nI haven't got your birthday yet! 😅\nSend it in *DD/MM* format whenever you're ready. 👻`,
       mentions: [row.user_jid]
     });
     markBirthdayReminded(row.group_jid, row.user_jid);
