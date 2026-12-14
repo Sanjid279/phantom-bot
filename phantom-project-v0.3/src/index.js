@@ -202,7 +202,7 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
               console.error('PHANTOM: Could not delete spam. Make the bot a group admin:', deleteError);
             }
             await sock.sendMessage(groupJid, {
-              text: '🚫 *ANTI-SPAM WARNING*\\nPlease slow down. Repeated messages and flooding are not allowed in THE INNER CIRCLE. 👻',
+              text: '🚫 *ANTI-SPAM WARNING*\nPlease slow down. Repeated messages and flooding are not allowed in THE INNER CIRCLE. 👻',
               mentions: [senderJid]
             }, { quoted: msg });
             continue;
