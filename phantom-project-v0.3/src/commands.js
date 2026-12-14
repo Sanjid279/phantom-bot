@@ -3,7 +3,7 @@ import {
 } from './database.js';
 import { createPoll, votePoll, getPoll } from './community.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
-import { profileCard, rankCard, leaderboardCard, quizCard, birthdayCard, summaryCard, pollCard } from './cards.js';
+import { profileCard, rankCard, leaderboardCard, quizCard, birthdayCard, summaryCard, pollCard, warningCard, dailyCard, achievementCard } from './cards.js';
 
 const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
 function sendCommandReply(sock, groupJid, msg, payload) {
@@ -299,10 +299,7 @@ ${permanentLines.join('\\n') || 'এখনো কোনো Permanent XP ranking 
     if (!mention) return send({ text: 'ব্যবহার: /warn @member কারণ' });
     const reason = arg.replace(/@\d+/g, '').trim() || 'কারণ উল্লেখ করা হয়নি';
     const warnings = addMemberWarning(groupJid, mention, reason, senderJid);
-    return send({ text: `⚠️ *HUJUR WARNING #${warnings.count}*
-@${mention.split('@')[0]}-কে Warning দেওয়া হয়েছে।
-📝 কারণ: ${reason}
-👑 Owner-এর কাছে Warning সংরক্ষিত থাকবে।`, mentions: [mention] });
+    return send({ text: warningCard({ tag: mention.split('@')[0], reason, count: warnings.count }), mentions: [mention] });
   }
 
   if (command === '/warnlist') {
@@ -407,9 +404,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
 
   if (command === '/daily') {
     const result = claimDailyReward(groupJid, senderJid);
-    return send({ text: result.claimed
-      ? `💛🎁🌟 *DAILY REWARD CLAIMED!*\n💛━━━━━━━━━━━━━━━━💛\n🌟 Reward: *+${result.reward} XP*\n🔥 Current streak: *${result.streak} day(s)*\n👑 Total XP: *${result.xp}*\n━━━━━━━━━━━━━━━━━━\nCome back tomorrow to keep your streak alive! 👻`
-      : `⏳ *ALREADY CLAIMED!*\n━━━━━━━━━━━━━━━━━━\nYour daily reward is already collected.\n🔥 Current streak: *${result.streak} day(s)*\n⭐ Total XP: *${result.xp}*\nCome back after midnight (Dhaka time). 👻` });
+    return send({ text: dailyCard({ reward: result.reward, streak: result.streak, xp: result.xp, claimed: result.claimed }) });
   }
 
   if (command === '/achievements') {
@@ -425,9 +420,9 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       { name: 'Elite Member', detail: '500 XP', unlocked: xp >= 500 },
       { name: 'HUJUR Legend', detail: '1,000 XP', unlocked: xp >= 1000 }
     ];
-    const lines = [...customBadges.map(name => `🏵️ *${name}* — Custom Badge`), ...badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`)];
+    const lines = [...customBadges.map(name => '💜║ 🏵️ ' + name + ' — Custom Badge ║💜'), ...badges.map(badge => '💜║ ' + (badge.unlocked ? '🏅' : '🔒') + ' ' + badge.name + ' — ' + badge.detail + ' ║💜')].join('\n');
     const unlocked = badges.filter(badge => badge.unlocked).length;
-    return send({ text: `💜🪻✨🪻💜\n╭━━━〔 🪻 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒 〕━━━╮\n${lines.join('\n')}\n╰━━━━━━ 💜 𝐇𝐔𝐉𝐔𝐑 💜 ━━━━━━╯\n💜 Unlocked: *${unlocked}/${badges.length}*\n      ✦ *HUJUR HONOURS YOU*\n💜🪻━━━━━━━━━━━━🪻💜`, mentions: [senderJid] });
+    return send({ text: achievementCard({ lines, unlocked, total: badges.length }), mentions: [senderJid] });
   }
 
   if (command === '/profile' || command === '/level') {
