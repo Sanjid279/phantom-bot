@@ -1,6 +1,7 @@
 import {
-  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings, resetMemberWarnings, getGroupRules, setGroupRules, getGroupStats
+  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings, resetMemberWarnings, getGroupRules, setGroupRules, getGroupStats, addBadWord, removeBadWord, getBadWords, addCustomReply, removeCustomReply, getCustomReplies, addMemberBadge, getMemberBadges, getGroupActivitySummary
 } from './database.js';
+import { createPoll, votePoll, getPoll } from './community.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
 const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
@@ -119,6 +120,69 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     const item = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
     activeQuizzes.set(groupJid, { ...item, startedAt: Date.now() });
     return send({ text: `🧠 *HUJUR QUICK QUIZ*\n❓ ${item.question}\n⏳ সময়: ৬০ সেকেন্ড\nযে আগে সঠিক উত্তর দেবে, সে জিতবে! 👻` });
+  }
+
+  if (command === '/badword') {
+    let allowed = sameAccount(senderJid, ownerJid);
+    if (!allowed) { try { allowed = await isGroupAdmin(sock, groupJid, senderJid); } catch { allowed = false; } }
+    if (!allowed) return send({ text: '⛔ শুধু Group Admin বা Owner Bad Words Filter পরিবর্তন করতে পারবে।' });
+    const [action, ...wordParts] = arg.split(/\\s+/);
+    const word = wordParts.join(' ').trim();
+    if (action === 'list') return send({ text: '🚫 *BAD WORD FILTER*\\n' + (getBadWords(groupJid).join(', ') || 'এখনো কোনো শব্দ যোগ করা হয়নি।') });
+    if (!word) return send({ text: 'ব্যবহার: /badword add শব্দ অথবা /badword remove শব্দ' });
+    if (action === 'add') return send({ text: addBadWord(groupJid, word) ? '✅ শব্দটি Filter-এ যোগ হয়েছে।' : 'শব্দটি আগে থেকেই আছে বা গ্রহণযোগ্য নয়।' });
+    if (action === 'remove') return send({ text: removeBadWord(groupJid, word) ? '✅ শব্দটি Filter থেকে সরানো হয়েছে।' : 'শব্দটি তালিকায় পাওয়া যায়নি।' });
+    return send({ text: 'ব্যবহার: /badword add|remove|list' });
+  }
+
+  if (command === '/addreply') {
+    let allowed = sameAccount(senderJid, ownerJid);
+    if (!allowed) { try { allowed = await isGroupAdmin(sock, groupJid, senderJid); } catch { allowed = false; } }
+    if (!allowed) return send({ text: '⛔ শুধু Admin বা Owner Custom Reply যোগ করতে পারবে।' });
+    const parts = arg.split('|');
+    if (parts.length < 2) return send({ text: 'ব্যবহার: /addreply trigger | reply' });
+    return send({ text: addCustomReply(groupJid, parts[0], parts.slice(1).join('|')) ? '✅ Custom Reply সংরক্ষণ হয়েছে।' : 'Trigger/Reply ঠিকভাবে দাও (সর্বোচ্চ ৮০/৫০০ অক্ষর)।' });
+  }
+  if (command === '/delreply') {
+    let allowed = sameAccount(senderJid, ownerJid);
+    if (!allowed) { try { allowed = await isGroupAdmin(sock, groupJid, senderJid); } catch { allowed = false; } }
+    if (!allowed) return send({ text: '⛔ শুধু Admin বা Owner Custom Reply মুছতে পারবে।' });
+    return send({ text: removeCustomReply(groupJid, arg) ? '✅ Custom Reply মুছে ফেলা হয়েছে।' : 'Trigger পাওয়া যায়নি।' });
+  }
+  if (command === '/replies') {
+    const replies = getCustomReplies(groupJid);
+    return send({ text: '💬 *CUSTOM REPLIES*\\n' + (replies.map(item => '• ' + item.trigger_text).join('\\n') || 'এখনো কোনো Custom Reply নেই।') });
+  }
+
+  if (command === '/badge') {
+    if (!sameAccount(senderJid, ownerJid)) return send({ text: '⛔ Custom Badge শুধু Owner দিতে পারবে।' });
+    if (!mention || !arg.replace(/@\\d+/g, '').trim()) return send({ text: 'ব্যবহার: /badge @member Badge Name' });
+    const badge = arg.replace(/@\\d+/g, '').trim();
+    return send({ text: addMemberBadge(groupJid, mention, badge) ? '🏅 Custom Badge দেওয়া হয়েছে!' : 'Badge আগে থেকেই আছে বা নামটি ফাঁকা।', mentions: [mention] });
+  }
+
+  if (command === '/summary') {
+    const stats = getGroupActivitySummary(groupJid, 24);
+    const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\\n');
+    return send({ text: `📊 *LAST 24 HOURS SUMMARY*\\n━━━━━━━━━━━━━━━━━━\\n💬 Messages: *${stats.messages}*\\n👥 Active members: *${stats.members}*\\n🔥 Most active:\\n${top || 'এখনো Activity নেই।'}\\n━━━━━━━━━━━━━━━━━━`, mentions: stats.top.map(item => item.user_jid) });
+  }
+
+  if (command === '/poll') {
+    const parts = arg.split('|');
+    if (parts.length < 3) return send({ text: 'ব্যবহার: /poll প্রশ্ন | Option 1 | Option 2 (সর্বোচ্চ ৫টি Option)' });
+    const [question, ...options] = parts;
+    if (!createPoll(groupJid, question, options)) return send({ text: 'একটি Poll আগে থেকেই চলছে, অথবা অন্তত ২টি Option দিতে হবে।' });
+    return send({ text: `📊 *${question.trim()}*\\n${options.map((option, i) => `${i + 1}. ${option.trim()}`).join('\\n')}\\n\\nVote দিতে: */vote নম্বর*\\nফলাফল: */pollresult*` });
+  }
+  if (command === '/vote') {
+    const result = votePoll(groupJid, senderJid, arg);
+    if (result.error) return send({ text: result.error });
+    return send({ text: '✅ তোমার Vote সংরক্ষণ হয়েছে। ফলাফল দেখতে /pollresult লিখো।' });
+  }
+  if (command === '/pollresult') {
+    const poll = getPoll(groupJid);
+    if (!poll) return send({ text: 'এখন কোনো Poll চলছে না।' });
+    return send({ text: `📊 *${poll.question}*\\n${poll.options.map((option, i) => `${i + 1}. ${option} — *${poll.counts[i]}*`).join('\\n')}\\nমোট Vote: *${poll.total}*` });
   }
 
   if (command === '/myid') {
@@ -356,7 +420,7 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
       { name: 'Elite Member', detail: '500 XP', unlocked: xp >= 500 },
       { name: 'HUJUR Legend', detail: '1,000 XP', unlocked: xp >= 1000 }
     ];
-    const lines = badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`);
+    const lines = [...customBadges.map(name => `🏵️ *${name}* — Custom Badge`), ...badges.map(badge => `${badge.unlocked ? '🏅' : '🔒'} *${badge.name}* — ${badge.detail}`)];
     const unlocked = badges.filter(badge => badge.unlocked).length;
     return send({ text: `🏅 *YOUR ACHIEVEMENTS*\n━━━━━━━━━━━━━━━━━━\n${lines.join('\n')}\n━━━━━━━━━━━━━━━━━━\nUnlocked: *${unlocked}/${badges.length}*\nKeep participating to unlock more. 👻`, mentions: [senderJid] });
   }
