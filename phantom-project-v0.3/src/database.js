@@ -30,6 +30,12 @@ CREATE TABLE IF NOT EXISTS member_intros (
   PRIMARY KEY (group_jid, user_jid)
 );
 
+CREATE TABLE IF NOT EXISTS group_rules (
+  group_jid TEXT PRIMARY KEY,
+  rules TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS member_warnings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   group_jid TEXT NOT NULL,
@@ -295,4 +301,17 @@ export function getIntro(groupJid, userJid) {
   return db.prepare(
     'SELECT name, home, age, study FROM member_intros WHERE group_jid = ? AND user_jid = ?'
   ).get(groupJid, userJid) ?? null;
+}
+
+
+export function getGroupRules(groupJid) {
+  return db.prepare('SELECT rules FROM group_rules WHERE group_jid = ?').get(groupJid)?.rules ?? null;
+}
+
+export function setGroupRules(groupJid, rules) {
+  db.prepare(`
+    INSERT INTO group_rules (group_jid, rules, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT(group_jid) DO UPDATE SET rules = excluded.rules, updated_at = excluded.updated_at
+  `).run(groupJid, rules, Date.now());
+  return rules;
 }
