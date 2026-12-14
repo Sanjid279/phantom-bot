@@ -65,7 +65,7 @@ export async function handleQuizAnswer(sock, msg, groupJid, senderJid, text) {
   if (!quiz) return false;
   if (Date.now() - quiz.startedAt > 60_000) {
     activeQuizzes.delete(groupJid);
-    await sock.sendMessage(groupJid, { text: '⏰ Quiz-এর সময় শেষ! আবার খেলতে /quiz লেখো। 👻' }, { quoted: msg });
+    await sock.sendMessage(groupJid, { text: '╭━━━〔 ⏳ 𝐐𝐔𝐈𝐙 𝐄𝐍𝐃𝐄𝐃 〕━━━╮\n│ সময় শেষ হয়ে গেছে!\n│ নতুন Quiz খেলতে /quiz লেখো।\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯' }, { quoted: msg });
     return true;
   }
   const answer = normalizeQuizAnswer(text);
@@ -393,7 +393,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
       const target = getMember(groupJid, mention);
       return send({ text: target
-        ? `╭━━━ 🏆 *MEMBER RANK* ━━━╮\n│ 👤 @${mention.split('@')[0]}\n│ ⭐ XP: *${target.xp}*\n│ ⚡ Level: *${levelFor(target.xp)}*\n╰━━━━━━━━━━━━━━━━━━╯\n      ✦ *HUJUR · INNER CIRCLE*`
+        ? `╭━━━〔 🏆 𝐌𝐄𝐌𝐁𝐄𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 👤 @${mention.split('@')[0]}\n│\n│ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${target.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(target.xp)}*\n╰━━━━━━ ✦ 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯`
         : '🔎 Member data not found.', mentions: [mention] });
     }
     if (command === '/rank') {
@@ -401,7 +401,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
       return send({ text: own
-        ? `╭━━ 🏆 *YOUR RANK* ━━╮\n│ 🥇 Position: *#${position || '—'}*\n│ ⭐ Experience: *${own.xp} XP*\n│ ⚡ Level: *${levelFor(own.xp)}*\n╰━━━━━━━━━━━━━━━━━━╯\n   ✦ *EARN YOUR PLACE · HUJUR*`
+        ? `╭━━━〔 🏆 𝐘𝐎𝐔𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 🥇 𝐏𝐎𝐒𝐈𝐓𝐈𝐎𝐍: *#${position || '—'}*\n│\n│ 💎 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄: *${own.xp} XP*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(own.xp)}*\n╰━━━━━━ ✦ 𝐄𝐀𝐑𝐍 𝐘𝐎𝐔𝐑 𝐏𝐋𝐀𝐂𝐄 ✦ ━━━━━━╯`
         : '📊 Your rank data is not ready yet. Keep chatting to get started!' });
     }
     const top = getLeaderboard(groupJid, 10);
@@ -445,7 +445,7 @@ ${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
     return send({ text: m
-      ? `╭━━ 🔵 *MEMBER PROFILE* ━━╮\n│ 👤 Member: @${senderJid.split('@')[0]}\n│ ⭐ Total XP: *${m.xp}*\n│ ⚡ Current Level: *${levelFor(m.xp)}*\n│ 💬 Messages: *${m.messages}*\n╰━━━━━━━━━━━━━━━━━━╯\n   ✦ *THE INNER CIRCLE · HUJUR*`
+      ? `╭━━━〔 🔵 𝐌𝐄𝐌𝐁𝐄𝐑 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 〕━━━╮\n│\n│ 👤 @${senderJid.split('@')[0]}\n│ ✦ 𝐌𝐄𝐌𝐁𝐄𝐑 · 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄\n│\n│ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${m.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(m.xp)}*\n│ 💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒: *${m.messages}*\n│\n╰━━━━━━ ✦ 𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 𝐇𝐔𝐉𝐔𝐑 ✦ ━━━━━━╯`
       : '🪪 Your profile is still empty. Start chatting and HUJUR will track your progress!', mentions: [senderJid] });
   }
   return null;
