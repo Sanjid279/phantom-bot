@@ -3,13 +3,11 @@ import {
 } from './database.js';
 import { createPoll, votePoll, getPoll } from './community.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
+import { profileCard, rankCard, leaderboardCard, quizCard, birthdayCard, summaryCard, pollCard } from './cards.js';
 
 const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
-const QUICK_COMMANDS = '\n\n⚡ *QUICK COMMANDS*\n/r — Rank · /b — Birthday · /d — Daily\n/le — Leaderboard · /pp — Profile · /a — Achievements · /h — Help';
-
 function sendCommandReply(sock, groupJid, msg, payload) {
-  const text = typeof payload.text === 'string' ? payload.text + QUICK_COMMANDS : payload.text;
-  return sock.sendMessage(groupJid, { ...payload, text }, { quoted: msg });
+  return sock.sendMessage(groupJid, payload, { quoted: msg });
 }
 
 function sameAccount(a, b) {
@@ -169,8 +167,8 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 
   if (command === '/summary') {
     const stats = getGroupActivitySummary(groupJid, 24);
-    const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\n');
-    return send({ text: `🩵🔹📊🔹🩵\n╭━━〔 🫧 𝐆𝐑𝐎𝐔𝐏 𝐒𝐔𝐌𝐌𝐀𝐑𝐘 〕━━╮\n│ 💬 Messages: *${stats.messages}*\n│ 👥 Active members: *${stats.members}*\n│ 🔥 Most active:\n${top || 'এখনো Activity নেই।'}\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯\n🩵🔹━━━━━━━━━━━━🔹🩵`, mentions: stats.top.map(item => item.user_jid) });
+    const top = stats.top.map((item, i) => '🩵┃ ' + ['🥇','🥈','🥉'][i] + ' @' + item.user_jid.split('@')[0] + ' ➤ ' + item.messages + ' ┃🩵').join('\n');
+    return send({ text: summaryCard({ messages: stats.messages, members: stats.members, top }), mentions: stats.top.map(item => item.user_jid) });
   }
 
   if (command === '/poll') {
@@ -178,7 +176,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     if (parts.length < 3) return send({ text: 'ব্যবহার: /poll প্রশ্ন | Option 1 | Option 2 (সর্বোচ্চ ৫টি Option)' });
     const [question, ...options] = parts;
     if (!createPoll(groupJid, question, options)) return send({ text: 'একটি Poll আগে থেকেই চলছে, অথবা অন্তত ২টি Option দিতে হবে।' });
-    return send({ text: `🟠🧡📊🧡🟠\n╭━━━〔 📊 𝐂𝐈𝐑𝐂𝐋𝐄 𝐏𝐎𝐋𝐋 〕━━━╮\n│ *${question.trim()}*\n│\n${options.map((option, i) => `│ ${i + 1}. ${option.trim()}`).join('\n')}\n│\n│ Vote: */vote নম্বর*\n│ ফলাফল: */pollresult*\n╰━━━━━━ 🧡 𝐇𝐔𝐉𝐔𝐑 🧡 ━━━━━━╯\n🟠🧡━━━━━━━━━━━━🧡🟠` });
+    return send({ text: pollCard({ question, options, total: 0 }) });
   }
   if (command === '/vote') {
     const result = votePoll(groupJid, senderJid, arg);
@@ -378,38 +376,34 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const countdown = bday ? formatBirthdayCountdown(bday) : null;
       const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
       const message = bday
-        ? '🌸💗🎀💗🌸\n╭━━━〔 🎀 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐀𝐑𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(bday) + '*\n│ ✨ তোমার বিশেষ দিন HUJUR-এর কাছে সংরক্ষিত।\n│\n│ ⏳ *পরের জন্মদিন বাকি*\n│ *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n│ *' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n│\n│ ✎ পরিবর্তন: /birthday DD/MM\n╰━━━━━━ 💗 𝐇𝐔𝐉𝐔𝐑 💗 ━━━━━━╯\n🌸💗━━━━━━━━━━━━💗🌸'
-        : '╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ তোমার জন্মদিন এখনো সেট করা হয়নি।\n│\n│ 📅 তারিখ দিতে লিখো: /birthday DD/MM\n│ অথবা HUJUR-কে শুধু জন্মদিনের তারিখ বলো।\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯';
+        ? birthdayCard({ tag: senderJid.split('@')[0], date: birthdayLabel(bday), countdown: fmt(countdown.days) + ' দিন বাকি' })
+        : '🩷🌸╔══〔 🎂 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕══╗🌸🩷\nতোমার জন্মদিন এখনো সেট করা হয়নি।\nতারিখ দিতে: /birthday DD/MM\n🩷 /birthday  •  /setbirthday\n👑 𝐇𝐔𝐉𝐔𝐑 👑';
       return send({ text: message });
     }
     const parsed = parseBirthday(arg);
-    if (!parsed) return send({ text: '⚠️ *তারিখ বুঝতে পারিনি*\n━━━━━━━━━━━━━━━━━━\nদিন/মাস (DD/MM) ফরম্যাটে তারিখ দাও।\nউদাহরণ: /birthday 14/08' });
+    if (!parsed) return send({ text: '⚠️ তারিখ বুঝতে পারিনি। DD/MM ফরম্যাটে দাও। উদাহরণ: /birthday 14/08' });
     setBirthday(groupJid, senderJid, parsed);
     const countdown = formatBirthdayCountdown(parsed);
-    return send({ text:
-      '╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐒𝐀𝐕𝐄𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(parsed) + '*\n│ ⏳ পরের জন্মদিন বাকি:\n│ *' + countdown.days + ' দিন · ' + countdown.hours + ' ঘণ্টা*\n│ *' + countdown.minutes + ' মিনিট · ' + countdown.seconds + ' সেকেন্ড*\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯' });
+    return send({ text: birthdayCard({ tag: senderJid.split('@')[0], date: birthdayLabel(parsed), countdown: countdown.days + ' দিন বাকি' }) });
   }
+
   if (command === '/leaderboard' || command === '/rank') {
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
       const target = getMember(groupJid, mention);
-      return send({ text: target
-        ? `🏆🟡✨🟡🏆\n╭━━━〔 👑 𝐌𝐄𝐌𝐁𝐄𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 👤 @${mention.split('@')[0]}\n│\n│ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${target.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(target.xp)}*\n╰━━━━━━ 🏆 𝐇𝐔𝐉𝐔𝐑 🏆 ━━━━━━╯\n🏆🟡━━━━━━━━━━━━🟡🏆`
-        : '🔎 Member data not found.', mentions: [mention] });
+      const all = getLeaderboard(groupJid, 10000);
+      const position = all.findIndex(x => x.user_jid === mention) + 1;
+      return send({ text: target ? rankCard({ tag: mention.split('@')[0], rank: position || '—', xp: target.xp, level: levelFor(target.xp) }) : '🔎 Member data not found.', mentions: [mention] });
     }
     if (command === '/rank') {
       const own = getMember(groupJid, senderJid);
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
-      return send({ text: own
-        ? `🏆🟡✨🟡🏆\n╭━━━〔 👑 𝐘𝐎𝐔𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 🥇 𝐏𝐎𝐒𝐈𝐓𝐈𝐎𝐍: *#${position || '—'}*\n│\n│ 💎 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄: *${own.xp} XP*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(own.xp)}*\n╰━━━━━━ 🏆 𝐄𝐀𝐑𝐍 𝐘𝐎𝐔𝐑 𝐏𝐋𝐀𝐂𝐄 🏆 ━━━━━━╯\n🏆🟡━━━━━━━━━━━━🟡🏆`
-        : '📊 Your rank data is not ready yet. Keep chatting to get started!' });
+      return send({ text: own ? rankCard({ tag: senderJid.split('@')[0], rank: position || '—', xp: own.xp, level: levelFor(own.xp) }) : '📊 Rank data এখনো তৈরি হয়নি। XP পেতে গ্রুপে অংশ নাও।' });
     }
     const top = getLeaderboard(groupJid, 10);
-    const medals = ['🥇', '🥈', '🥉'];
-    const lines = top.map((m, i) => `${medals[i] || '🔹'} *#${i + 1}*  @${m.user_jid.split('@')[0]}\n      ${m.xp} XP  ·  Level ${levelFor(m.xp)}`);
-    return send({ text: `🏆🟡✨🟡🏆\n╭━━━〔 👑 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮\n│       𝐓𝐎𝐏 𝟏𝟎 𝐋𝐄𝐀𝐃𝐄𝐑𝐁𝐎𝐀𝐑𝐃\n╰━━━━━━━━━━━━━━━━━━━━╯\n${lines.join('\\n\\n') || 'No rankings yet. Be the first to earn XP!'}\n🏆🟡━━━━━━━━━━━━━━━━🟡🏆\n*Every message counts. Every level tells a story.*`, mentions: top.map(x => x.user_jid) });
+    const rows = top.map((m, i) => '🧡║ ' + (['🥇','🥈','🥉'][i] || '🏅') + ' ' + String(i + 1).padStart(2,'0') + '. @' + m.user_jid.split('@')[0] + ' ➤ ' + m.xp + ' XP ║🧡').join('\n');
+    return send({ text: leaderboardCard({ rows, count: top.length }), mentions: top.map(x => x.user_jid) });
   }
-
 
   if (command === '/daily') {
     const result = claimDailyReward(groupJid, senderJid);
@@ -438,9 +432,9 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
 
   if (command === '/profile' || command === '/level') {
     const m = getMember(groupJid, senderJid);
-    return send({ text: m
-      ? `🩵🔹🔷💠🔹🩵\n╭━━━〔 👑 𝐌𝐄𝐌𝐁𝐄𝐑 〕━━━╮\n│ 👤 @${senderJid.split('@')[0]}\n│ 𓆩🦋𓆪 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄\n│ 🔹 𝐋𝐄𝐕𝐄𝐋 ${levelFor(m.xp)}\n╰━━━━━━━━━━━━━━━━━━╯\n💙🔹💠〔 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 𝐒𝐓𝐀𝐓𝐒 〕💠🔹💙\n🩵🔹╭━━━━━━━━━━━━━━╮🔹🩵\n💠┃ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${m.xp} ┃💠\n🔷┃ 🫐 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${m.messages} ┃🔷\n🩵🔹╰━━━━━━━━━━━━━━╯🔹🩵\n       👑 𝐇𝐔𝐉𝐔𝐑 👑\n💙🔹🔷💠━━━━━━━━━━━━💠🔷🔹💙`
-      : '🪪 Your profile is still empty. Start chatting and HUJUR will track your progress!', mentions: [senderJid] });
+    const all = getLeaderboard(groupJid, 10000);
+    const position = all.findIndex(x => x.user_jid === senderJid) + 1;
+    return send({ text: m ? profileCard({ member: m, level: levelFor(m.xp), rank: position || '—', tag: senderJid.split('@')[0] }) : '🪪 তোমার Profile এখনো তৈরি হয়নি। গ্রুপে কথা বলা শুরু করো!', mentions: [senderJid] });
   }
   return null;
 }
