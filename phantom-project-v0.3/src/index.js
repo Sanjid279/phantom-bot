@@ -166,21 +166,21 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
         ensureMember(id, jid);
         markBirthdayPrompt(id, jid);
         await sock.sendMessage(id, {
-          text: `╭━━━〔 🟢 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮
-│ 👋 @${jid.split('@')[0]}
+          text: `╭━━━〔 🫧 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮
+│ 🩵 @${jid.split('@')[0]}
 │
 │ Before joining the chaos, give us a little intro! ✨
 │
 │ ✎ *এই মেসেজের Reply দিয়ে লিখো:*
-│ 𝐍𝐚𝐦𝐞:
-│ 𝐇𝐨𝐦𝐞:
-│ 𝐀𝐠𝐞:
-│ 𝐒𝐭𝐮𝐝𝐲:
+│ 🦋 𝐍𝐚𝐦𝐞:
+│ 🌊 𝐇𝐨𝐦𝐞:
+│ 💠 𝐀𝐠𝐞:
+│ 🫐 𝐒𝐭𝐮𝐝𝐲:
 │ 𝐁𝐢𝐫𝐭𝐡𝐝𝐚𝐲: 15 February
 │
 │ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করবে।
 │ পরে এই মেসেজের Reply দিয়েই আপডেট করতে পারবে।
-╰━━━━━━ ✦ 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 ✦ ━━━━━━╯`,
+╰━━━━━━ 🩵 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩵 ━━━━━━╯`,
           mentions: [jid]
         });
       } catch (error) {
