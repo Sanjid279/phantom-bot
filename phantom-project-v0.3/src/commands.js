@@ -1,5 +1,5 @@
 import {
-  getMember, getLeaderboard, setBirthday, getBirthday, claimDailyReward
+  getMember, getLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
@@ -47,7 +47,7 @@ function birthdayLabel(monthDay) {
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
   const [typedCommand, ...rest] = body.split(/\s+/);
-  const aliases = { '/d': '/daily', '/a': '/achievements', '/b': '/birthday', '/bi': '/birthday', '/r': '/rank', '/ra': '/rank', '/le': '/leaderboard', '/p': '/profile', '/pr': '/profile', '/h': '/help' };
+  const aliases = { '/i': '/intro', '/d': '/daily', '/a': '/achievements', '/b': '/birthday', '/bi': '/birthday', '/r': '/rank', '/ra': '/rank', '/le': '/leaderboard', '/p': '/profile', '/pr': '/profile', '/h': '/help' };
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
   const quoted = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
@@ -56,7 +56,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 
   if (command === '/help') {
     return send({ text:
-`👻 *ＰＨＡＮＴＯＭ — COMMAND CENTER*
+`👻 *HUJUR — COMMAND CENTER*
 ━━━━━━━━━━━━━━━━━━
 🏆 */rank* — Check your rank
 👑 */leaderboard* — Top 10 members
@@ -99,6 +99,24 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       console.error('HUJUR group setting update failed:', error);
       return send({ text: '⚠️ I could not change the group setting. Make HUJUR a group admin and try again.' });
     }
+  }
+
+
+  if (command === '/intro') {
+    const intro = getIntro(groupJid, senderJid);
+    const birthday = getBirthday(groupJid, senderJid);
+    const countdown = birthday ? formatBirthdayCountdown(birthday) : null;
+    const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
+    const lines = [
+      '👤 নাম: ' + (intro?.name || 'এখনো দেওয়া হয়নি'),
+      '🏡 বাড়ি: ' + (intro?.home || 'এখনো দেওয়া হয়নি'),
+      '🎓 পড়াশোনা: ' + (intro?.study || 'এখনো দেওয়া হয়নি'),
+      '🎂 বয়স: ' + (intro?.age || 'এখনো দেওয়া হয়নি')
+    ];
+    const birthdayLine = birthday
+      ? '\\n🎂 জন্মদিন: *' + birthdayLabel(birthday) + '*\\n⏳ বাকি: *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা · ' + fmt(countdown.minutes) + ' মিনিট*'
+      : '\\n🎂 জন্মদিন: এখনো দেওয়া হয়নি';
+    return send({ text: '🪪 *তোমার INTRO CARD*\\n━━━━━━━━━━━━━━━━━━\\n' + lines.join('\\n') + birthdayLine + '\\n━━━━━━━━━━━━━━━━━━\\nতথ্য পরিবর্তন করতে Welcome Message-এর রিপ্লাই দাও। 👻' });
   }
 
   if (command === '/birthday') {
