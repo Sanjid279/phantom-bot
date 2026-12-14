@@ -1,6 +1,6 @@
-# PHANTOM 👻 — THE INNER CIRCLE WhatsApp Group Bot
+# HUJUR 👻 — THE INNER CIRCLE WhatsApp Group Bot
 
-PHANTOM is a WhatsApp group companion built with Node.js and Baileys. It includes member XP, ranks, birthdays, group moderation, and optional Gemini-powered conversation.
+HUJUR is a WhatsApp group companion built with Node.js and Baileys. It includes member XP, ranks, birthdays, group moderation, and optional Gemini-powered conversation.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ PHANTOM is a WhatsApp group companion built with Node.js and Baileys. It include
 
 ## Useful scripts
 
-- `npm start` — start PHANTOM
+- `npm start` — start HUJUR
 - `npm run dev` — restart on source changes
 - `npm run check` — check JavaScript syntax
 - `npm test` — run automated tests
