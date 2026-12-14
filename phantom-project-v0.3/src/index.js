@@ -370,13 +370,13 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
         }
       }
 
+      if (await handleQuizAnswer(sock, msg, groupJid, senderJid, text)) continue;
+
       const customReply = findCustomReply(text, getCustomReplies(groupJid));
       if (customReply) {
         await sock.sendMessage(groupJid, { text: customReply }, { quoted: msg });
         continue;
       }
-
-      if (await handleQuizAnswer(sock, msg, groupJid, senderJid, text)) continue;
 
       // Accept birthday dates as direct replies or inside natural messages.
       const birthdayIntent = /birthday|birth day|জন্মদিন|জন্ম\s*দিন|jonmodin|jormodin|jonomdin|jonmo\s*din/i.test(text);
@@ -415,9 +415,12 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
 
       // HUJUR answers direct calls, and occasionally joins relevant group conversations.
       if (isAIRequest(msg, text, [sock.user?.id, sock.user?.lid])) {
-        await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: true, replyToBot: isReplyToBot(msg, [sock.user?.id, sock.user?.lid]) });
+        const replyToBot = isReplyToBot(msg, [sock.user?.id, sock.user?.lid]);
+        void replyWithAI(sock, msg, groupJid, senderJid, text, { direct: true, replyToBot })
+          .catch(error => console.error('HUJUR AI reply failed:', error));
       } else if (shouldAIJoinConversation(groupJid, text)) {
-        await replyWithAI(sock, msg, groupJid, senderJid, text, { direct: false });
+        void replyWithAI(sock, msg, groupJid, senderJid, text, { direct: false })
+          .catch(error => console.error('HUJUR group AI reply failed:', error));
       }
     }
   });
