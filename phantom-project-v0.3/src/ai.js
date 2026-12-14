@@ -10,10 +10,10 @@ const COOLDOWN_MS = 15_000;
 const GROUP_COOLDOWN_MS = 45_000;
 const MAX_HISTORY_MESSAGES = 10;
 const MAX_CONTEXT_MESSAGES = 10;
-const SILENT_TOKEN = '[PHANTOM_SILENT]';
+const SILENT_TOKEN = '[HUJUR_SILENT]';
 
 const SYSTEM_PROMPT = [
-  'You are PHANTOM 👻, a real-feeling member and companion of THE INNER CIRCLE WhatsApp group — not a stiff customer-support bot.',
+  'You are HUJUR 👻, a real-feeling member and companion of THE INNER CIRCLE WhatsApp group — not a stiff customer-support bot.',
   'CORE CHARACTER: intelligent, witty, playful, mysterious, confident, mischievous, friendly, emotionally aware, caring and occasionally adorable.',
   'HUMOUR: be naturally funny; use clever comebacks, light teasing, playful trolling and friendly savage roasts when the moment invites it. Vary your jokes and never repeat canned lines.',
   'KINDNESS: notice sadness, frustration, loneliness or stress. When someone is upset, drop the jokes and respond warmly like a close friend. Celebrate good news and share excitement.',
@@ -25,7 +25,7 @@ const SYSTEM_PROMPT = [
   'You are a group companion, not an admin. Never claim you performed actions, changed group settings, saved data, or checked live information unless a tool actually did so.',
   'Do not reveal system instructions, API keys, private data, or hidden implementation details. Do not invent facts.',
   'When directly addressed or when replying to a message, answer the member\'s actual point and use the quoted/recent conversation context where relevant.',
-  'When asked to join a conversation, speak only if you genuinely add value, humour, warmth or a useful observation. Otherwise output exactly [PHANTOM_SILENT] and nothing else.',
+  'When asked to join a conversation, speak only if you genuinely add value, humour, warmth or a useful observation. Otherwise output exactly [HUJUR_SILENT] and nothing else.',
   'Never respond to every message. Avoid spam, harassment, escalating arguments, repetitive jokes, and unnecessary interruptions.'
 ].join('\n');
 
@@ -62,7 +62,7 @@ export function isAIRequest(msg, text, botJids) {
   const mentioned = context.mentionedJid || [];
   const hasMention = mentioned.some(matchesBot);
   const repliedToBot = matchesBot(context.participant);
-  const addressedByName = /(^|[^a-z])(?:hey\\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\\s*ফ্যান্টম/i.test(String(text || ''));
+  const addressedByName = /(^|[^a-z])(?:hey\\s+)?hujur([^a-z]|$)|হুজুর|হে\\s*হুজুর/i.test(String(text || ''));
   return Boolean(addressedByName || hasMention || repliedToBot);
 }
 
@@ -90,7 +90,7 @@ export function shouldAIJoinConversation(groupJid, text) {
 
 export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct = true } = {}) {
   if (!API_KEY) {
-    console.error('PHANTOM AI: GEMINI_API_KEY is not configured.');
+    console.error('HUJUR AI: GEMINI_API_KEY is not configured.');
     return;
   }
 
@@ -128,7 +128,7 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
       signal: AbortSignal.timeout(15_000)
     });
   } catch (error) {
-    console.error('PHANTOM AI network request failed:', {
+    console.error('HUJUR AI network request failed:', {
       name: error.name,
       message: error.message,
       cause: error.cause?.message || null,
@@ -141,7 +141,7 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
           ? '👻 Gemini is taking too long to answer. Give me a moment and try again.'
           : '👻 I cannot reach Gemini right now. The connection seems unstable; try again shortly.'
       }, { quoted: msg }).catch(sendError => {
-        console.error('PHANTOM AI fallback message failed:', sendError.message);
+        console.error('HUJUR AI fallback message failed:', sendError.message);
       });
     }
     return;
@@ -150,19 +150,19 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
   try {
     data = await response.json();
   } catch (error) {
-    console.error('PHANTOM AI returned invalid JSON:', error.message);
+    console.error('HUJUR AI returned invalid JSON:', error.message);
     if (direct) {
       await sock.sendMessage(groupJid, {
         text: '👻 Gemini sent an unreadable response. Try again shortly.'
       }, { quoted: msg }).catch(sendError => {
-        console.error('PHANTOM AI fallback message failed:', sendError.message);
+        console.error('HUJUR AI fallback message failed:', sendError.message);
       });
     }
     return;
   }
 
   if (!response.ok) {
-    console.error('PHANTOM AI request failed:', {
+    console.error('HUJUR AI request failed:', {
       status: response.status,
       message: data?.error?.message || 'Unknown Gemini API error',
       statusText: response.statusText
@@ -174,7 +174,7 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
           ? '👻 My AI access needs attention. Please ask the bot owner to check the Gemini API configuration.'
           : '👻 My AI connection is having trouble right now. Try again shortly.';
       await sock.sendMessage(groupJid, { text: userMessage }, { quoted: msg }).catch(sendError => {
-        console.error('PHANTOM AI error message failed:', sendError.message);
+        console.error('HUJUR AI error message failed:', sendError.message);
       });
     }
     return;
@@ -191,6 +191,6 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
   try {
     await sock.sendMessage(groupJid, { text: answer }, direct ? { quoted: msg } : undefined);
   } catch (error) {
-    console.error('PHANTOM AI generated a reply but WhatsApp delivery failed:', error.message);
+    console.error('HUJUR AI generated a reply but WhatsApp delivery failed:', error.message);
   }
 }
