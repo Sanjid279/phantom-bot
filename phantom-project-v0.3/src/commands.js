@@ -136,8 +136,9 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
 
 
   if (command === '/intro') {
-    const intro = getIntro(groupJid, senderJid);
-    const birthday = getBirthday(groupJid, senderJid);
+    const targetJid = mention && sameAccount(senderJid, ownerJid) ? mention : senderJid;
+    const intro = getIntro(groupJid, targetJid);
+    const birthday = getBirthday(groupJid, targetJid);
     const countdown = birthday ? formatBirthdayCountdown(birthday) : null;
     const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
     const lines = [
@@ -147,9 +148,10 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
       '🎂 বয়স: ' + (intro?.age || 'এখনো দেওয়া হয়নি')
     ];
     const birthdayLine = birthday
-      ? '\n🎂 জন্মদিন: *' + birthdayLabel(birthday) + '*\n⏳ বাকি: *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা · ' + fmt(countdown.minutes) + ' মিনিট*'
-      : '\n🎂 জন্মদিন: এখনো দেওয়া হয়নি';
-    return send({ text: '🪪 *তোমার INTRO CARD*\n━━━━━━━━━━━━━━━━━━\n' + lines.join('\n') + birthdayLine + '\n━━━━━━━━━━━━━━━━━━\nতথ্য পরিবর্তন করতে Welcome Message-এর রিপ্লাই দাও। 👻' });
+      ? '\\n🎂 জন্মদিন: *' + birthdayLabel(birthday) + '*\\n⏳ বাকি: *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা · ' + fmt(countdown.minutes) + ' মিনিট*'
+      : '\\n🎂 জন্মদিন: এখনো দেওয়া হয়নি';
+    const heading = targetJid === senderJid ? 'তোমার INTRO CARD' : 'MEMBER INTRO CARD';
+    return send({ text: '🪪 *' + heading + '*\\n━━━━━━━━━━━━━━━━━━\\n' + lines.join('\\n') + birthdayLine + '\\n━━━━━━━━━━━━━━━━━━\\n' + (targetJid === senderJid ? 'তথ্য পরিবর্তন করতে Welcome Message-এর রিপ্লাই দাও। 👻' : '👑 Owner view'), mentions: targetJid === senderJid ? [] : [targetJid] });
   }
 
   if (command === '/birthday') {
