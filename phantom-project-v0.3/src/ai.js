@@ -62,7 +62,7 @@ export function isAIRequest(msg, text, botJids) {
   const mentioned = context.mentionedJid || [];
   const hasMention = mentioned.some(matchesBot);
   const repliedToBot = matchesBot(context.participant);
-  const addressedByName = /(^|[^a-z])(?:hey\\s+)?hujur([^a-z]|$)|হুজুর|হে\\s*হুজুর/i.test(String(text || ''));
+  const addressedByName = /(^|[^a-z])(?:hey\s+)?hujur([^a-z]|$)|হুজুর|হে\s*হুজুর/i.test(String(text || ''));
   return Boolean(addressedByName || hasMention || repliedToBot);
 }
 
