@@ -104,8 +104,10 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   if (command === '/birthday') {
     if (!arg) {
       const bday = getBirthday(groupJid, senderJid);
+      const countdown = bday ? formatBirthdayCountdown(bday) : null;
+      const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
       const message = bday
-        ? '🎂 *তোমার জন্মদিনের তথ্য*\n━━━━━━━━━━━━━━━━━━\n📅 জন্মদিন: *' + birthdayLabel(bday) + '*\n✨ তোমার বিশেষ দিনটি PHANTOM-এর কাছে সংরক্ষিত আছে।\n\nপরিবর্তন করতে লিখো: /birthday DD/MM'
+        ? '🎂 *তোমার জন্মদিনের তথ্য*\n━━━━━━━━━━━━━━━━━━\n📅 জন্মদিন: *' + birthdayLabel(bday) + '*\n✨ তোমার বিশেষ দিনটি PHANTOM-এর কাছে সংরক্ষিত আছে।\n\n⏳ *পরের জন্মদিন বাকি*\n*' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n*' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n\nপরিবর্তন করতে লিখো: /birthday DD/MM'
         : '🎂 *জন্মদিন সেটআপ*\n━━━━━━━━━━━━━━━━━━\nতোমার জন্মদিন এখনো সংরক্ষণ করা হয়নি।\n\nএভাবে তারিখ দাও: /birthday 04/02\nঅথবা PHANTOM-কে শুধু জন্মদিনের তারিখ বললেই হবে। 👻';
       return send({ text: message });
     }
