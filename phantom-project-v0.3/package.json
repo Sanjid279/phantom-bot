@@ -1,9 +1,9 @@
 {
-  "name": "phantom-whatsapp-bot",
+  "name": "hujur-whatsapp-bot",
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "PHANTOM WhatsApp group bot starter",
+  "description": "HUJUR WhatsApp group bot starter",
   "engines": {
     "node": ">=20"
   },
