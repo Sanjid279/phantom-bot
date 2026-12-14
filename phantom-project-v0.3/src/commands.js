@@ -5,7 +5,7 @@ import { createPoll, votePoll, getPoll } from './community.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
 const levelFor = xp => Math.floor(Math.sqrt(xp / 10)) + 1;
-const QUICK_COMMANDS = '\n\n⚡ *QUICK COMMANDS*\n/r — Rank · /b — Birthday · /d — Daily\n/le — Leaderboard · /p — Profile · /a — Achievements · /h — Help';
+const QUICK_COMMANDS = '\n\n⚡ *QUICK COMMANDS*\n/r — Rank · /b — Birthday · /d — Daily\n/le — Leaderboard · /pp — Profile · /a — Achievements · /h — Help';
 
 function sendCommandReply(sock, groupJid, msg, payload) {
   const text = typeof payload.text === 'string' ? payload.text + QUICK_COMMANDS : payload.text;
@@ -33,6 +33,7 @@ async function isGroupAdmin(sock, groupJid, senderJid) {
 export function detectNaturalCommand(text) {
   const value = String(text || '').toLowerCase().replace(/[!?.,،؟]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!value || value.startsWith('/')) return null;
+  if (value === 'pp') return '/profile';
   if (/(?:\bwhen\s+is\s+my\s+birthday\b|\bwhat(?:'s| is)\s+my\s+birthday\b|\bmy\s+birthday\b|\bamar\s+(?:birthday|birth ?day|jonmodin|jormodin|jonomdin|jonmo ?din|jormo ?din)\s+kobe\b|আমার\s*(?:জন্মদিন|জন্ম\s*দিন|বার্থডে)\s*কবে)/i.test(value)) return '/birthday';
   if (/(?:\bmy\s+rank\b|\bwhat(?:'s| is)\s+my\s+rank\b|\bamar\s+rank\s+koto\b|\bamar\s+rank\b|আমার\s*(?:র‍্যাঙ্ক|র‍্যাংক|র‍্যাঙ্কিং)\s*(?:কত|কী)|আমার\s*অবস্থান\s*কত)/i.test(value)) return '/rank';
   if (/(?:\bshow\s+my\s+profile\b|\bmy\s+profile\b|\bamar\s+profile\b|\bamar\s+profile\s+dekhao\b|আমার\s*প্রোফাইল\s*(?:দেখাও|দেখতে চাই)?|আমার\s*প্রোফাইলটা?)/i.test(value)) return '/profile';
@@ -85,7 +86,7 @@ export async function handleQuizAnswer(sock, msg, groupJid, senderJid, text) {
 export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJid) {
   const body = text.trim();
   const [typedCommand, ...rest] = body.split(/\s+/);
-  const aliases = { '/i': '/intro', '/d': '/daily', '/a': '/achievements', '/b': '/birthday', '/bi': '/birthday', '/r': '/rank', '/ra': '/rank', '/le': '/leaderboard', '/p': '/profile', '/pr': '/profile', '/h': '/help' };
+  const aliases = { '/i': '/intro', '/d': '/daily', '/a': '/achievements', '/b': '/birthday', '/bi': '/birthday', '/r': '/rank', '/ra': '/rank', '/le': '/leaderboard', '/p': '/profile', '/pp': '/profile', '/pr': '/profile', '/h': '/help' };
   const command = aliases[typedCommand.toLowerCase()] || typedCommand.toLowerCase();
   const arg = rest.join(' ');
   const quoted = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
