@@ -174,45 +174,52 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
         quotedWelcome?.extendedTextMessage?.text || '';
       if (quotedText.includes('WELCOME TO THE GROUP')) {
         const fields = {};
-        const labels = [
-          ['name', /^(?:name|নাম)\\s*[:：-]?\\s*(.*)$/i],
-          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\\s*[:：-]?\\s*(.*)$/i],
-          ['age', /^(?:age|বয়স|বয়স)\\s*[:：-]?\\s*(.*)$/i],
-          ['study', /^(?:study|sturdy|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\\s*[:：-]?\\s*(.*)$/i]
-        ];
-        const plainValues = [];
-        for (const line of text.split(/\\r?\\n/)) {
-          const clean = line.trim().replace(/^[•*-]\\s*/, '');
-          if (!clean) continue;
-          let matched = false;
-          for (const [key, pattern] of labels) {
-            const match = clean.match(pattern);
-            if (match) {
-              if (match[1].trim()) fields[key] = match[1].trim();
-              matched = true;
-              break;
-            }
-          }
-          if (!matched && !parseBirthday(clean)) plainValues.push(clean);
-        }
-        // Also accept a simple four-line reply: Name, Home, Age, Study.
         const fieldOrder = ['name', 'home', 'age', 'study'];
-        for (let i = 0; i < fieldOrder.length && i < plainValues.length; i++) {
-          const key = fieldOrder[i];
-          if (!fields[key]) fields[key] = plainValues[i];
+        const aliasPattern = /(?:^|\s)(name|nam|nama|নাম|home|hometown|bari|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা|age|boyosh|boyos|বয়স|বয়স|study|sturdy|education|level|class|পড়াশোনা|পড়াশোনা|শিক্ষা|লেভেল|ক্লাস)\s*[:：=-]?\s*/gi;
+        const fieldForAlias = alias => {
+          if (/^(?:name|nam|nama|নাম)$/i.test(alias)) return 'name';
+          if (/^(?:home|hometown|bari|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)$/i.test(alias)) return 'home';
+          if (/^(?:age|boyosh|boyos|বয়স|বয়স)$/i.test(alias)) return 'age';
+          if (/^(?:study|sturdy|education|level|class|পড়াশোনা|পড়াশোনা|শিক্ষা|লেভেল|ক্লাস)$/i.test(alias)) return 'study';
+          return null;
+        };
+        const cleanValue = value => value
+          .replace(/(?:^|\s)\d{1,2}(?:st|nd|rd|th)?\s*(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s*\d{2,4})?\s*$/i, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const normalizedText = text.replace(/[•*]/g, ' ').replace(/\r?\n/g, ' ').trim();
+        const matches = [...normalizedText.matchAll(aliasPattern)];
+        for (let i = 0; i < matches.length; i++) {
+          const match = matches[i];
+          const field = fieldForAlias(match[1]);
+          if (!field) continue;
+          const valueStart = match.index + match[0].length;
+          const valueEnd = i + 1 < matches.length ? matches[i + 1].index : normalizedText.length;
+          const value = cleanValue(normalizedText.slice(valueStart, valueEnd));
+          if (value && !fields[field]) fields[field] = value;
+        }
+
+        // Remove labelled segments before using sequence-based fallback for missing fields.
+        let remainder = normalizedText;
+        for (const match of matches.slice().reverse()) {
+          remainder = remainder.slice(0, match.index) + ' ' + remainder.slice(match.index + match[0].length);
         }
         const birthday = parseBirthday(text);
-        const hasIntroFields = Object.keys(fields).length > 0;
-        if (hasIntroFields || birthday) {
-          if (hasIntroFields) setIntro(groupJid, senderJid, fields);
-          if (birthday) setBirthday(groupJid, senderJid, birthday);
-          await sock.sendMessage(groupJid, {
-            text: '✅ *তোমার Intro আপডেট হয়েছে!*\n/intro লিখে নিজের Intro Card দেখো। 👻' +
-              (birthday ? '\n🎂 Birthday-ও সংরক্ষণ করা হয়েছে!' : ''),
-            mentions: [senderJid]
-          }, { quoted: msg });
-          continue;
+        const birthdayPattern = /\b\d{1,2}(?:st|nd|rd|th)?\s*(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s*\d{2,4})?\b/ig;
+        remainder = remainder.replace(birthdayPattern, ' ').replace(/\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g, ' ');
+        const plainValues = remainder.split(/[,\n;|]+/).map(value => value.trim()).filter(Boolean);
+        const meaningfulLines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (matches.length === 0 && meaningfulLines.length > 1) {
+          plainValues.splice(0, plainValues.length, ...meaningfulLines.filter(line => !parseBirthday(line)));
         }
+        let nextField = 0;
+        for (const value of plainValues) {
+          while (nextField < fieldOrder.length && fields[fieldOrder[nextField]]) nextField++;
+          if (nextField >= fieldOrder.length) break;
+          fields[fieldOrder[nextField++]] = cleanValue(value);
+        }
+
+        const hasIntroFields = Object.keys(fields).length > 0;
       }
 
       const naturalCommand = detectNaturalCommand(text);
