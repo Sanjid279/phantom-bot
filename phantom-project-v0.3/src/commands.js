@@ -1,5 +1,5 @@
 import {
-  getMember, getLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward
+  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
@@ -98,13 +98,39 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
       if (!allowed) {
         return send({ text: '⛔ *ADMIN ACCESS ONLY*\nOnly group admins and the Owner can change group posting permissions.' });
       }
+
+      if (command === '/lock') {
+        const dailyTop = getDailyLeaderboard(groupJid, 3);
+        const permanentTop = getLeaderboard(groupJid, 5);
+        const dailyLines = dailyTop.map((m, i) =>
+          `${['🥇', '🥈', '🥉'][i]} @${m.user_jid.split('@')[0]} — *${m.xp} Daily XP*`
+        );
+        const permanentLines = permanentTop.map((m, i) =>
+          `${['🏆', '⭐', '🔹', '🔹', '🔹'][i]} @${m.user_jid.split('@')[0]} — *${m.xp} Permanent XP*`
+        );
+        const mentions = [...new Set([...dailyTop, ...permanentTop].map(m => m.user_jid))];
+        await sock.sendMessage(groupJid, {
+          text: `🌙 *HUJUR — DAILY CLOSING REPORT*
+━━━━━━━━━━━━━━━━━━
+🔥 *TODAY'S MOST ACTIVE — TOP 3*
+${dailyLines.join('\n') || 'আজকের Daily XP এখনো নেই।'}
+
+👑 *PERMANENT LEGENDS — TOP 5*
+${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking নেই।'}
+━━━━━━━━━━━━━━━━━━
+🇧🇩 আজকের জন্য আড্ডা শেষ!
+সবাইকে ধন্যবাদ। আবার দেখা হবে! 👻✨`,
+          mentions
+        });
+      }
+
       await sock.groupSettingUpdate(groupJid, command === '/lock' ? 'announcement' : 'not_announcement');
       return send({ text: command === '/lock'
-        ? '🔒 *THE INNER CIRCLE IS LOCKED*\nOnly admins can send messages now. 👻'
+        ? '🔒 *THE INNER CIRCLE IS LOCKED*\nআজকের Closing Report প্রকাশ করা হয়েছে। শুধু Admin-রা এখন মেসেজ করতে পারবে। 👻'
         : '🔓 *THE INNER CIRCLE IS OPEN*\nEveryone can send messages again. Let the chaos resume! 👻' });
     } catch (error) {
       console.error('HUJUR group setting update failed:', error);
-      return send({ text: '⚠️ I could not change the group setting. Make HUJUR a group admin and try again.' });
+      return send({ text: '⚠️ I could not complete the group lock action. Make HUJUR a group admin and try again.' });
     }
   }
 
