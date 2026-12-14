@@ -19,6 +19,17 @@ CREATE TABLE IF NOT EXISTS members (
   PRIMARY KEY (group_jid, user_jid)
 );
 
+CREATE TABLE IF NOT EXISTS member_intros (
+  group_jid TEXT NOT NULL,
+  user_jid TEXT NOT NULL,
+  name TEXT,
+  home TEXT,
+  age TEXT,
+  study TEXT,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (group_jid, user_jid)
+);
+
 CREATE TABLE IF NOT EXISTS link_warnings (
   group_jid TEXT NOT NULL,
   user_jid TEXT NOT NULL,
@@ -194,4 +205,30 @@ export function claimDailyReward(groupJid, userJid) {
   transaction();
 
   return { claimed: true, streak, reward, xp: getMember(groupJid, userJid).xp };
+}
+
+
+export function setIntro(groupJid, userJid, fields) {
+  ensureMember(groupJid, userJid);
+  const current = getIntro(groupJid, userJid) || {};
+  const merged = {
+    name: fields.name ?? current.name ?? null,
+    home: fields.home ?? current.home ?? null,
+    age: fields.age ?? current.age ?? null,
+    study: fields.study ?? current.study ?? null
+  };
+  db.prepare(`
+    INSERT INTO member_intros (group_jid, user_jid, name, home, age, study, updated_at)
+    VALUES (@group_jid, @user_jid, @name, @home, @age, @study, @updated_at)
+    ON CONFLICT(group_jid, user_jid) DO UPDATE SET
+      name = excluded.name, home = excluded.home, age = excluded.age,
+      study = excluded.study, updated_at = excluded.updated_at
+  `).run({ group_jid: groupJid, user_jid: userJid, ...merged, updated_at: Date.now() });
+  return getIntro(groupJid, userJid);
+}
+
+export function getIntro(groupJid, userJid) {
+  return db.prepare(
+    'SELECT name, home, age, study FROM member_intros WHERE group_jid = ? AND user_jid = ?'
+  ).get(groupJid, userJid) ?? null;
 }
