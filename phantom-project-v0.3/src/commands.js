@@ -125,7 +125,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     }
     const item = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
     activeQuizzes.set(groupJid, { ...item, startedAt: Date.now() });
-    return send({ text: `╭━━━〔 🫧 𝐇𝐔𝐉𝐔𝐑 𝐐𝐔𝐈𝐙 〕━━━╮\n│\n│ ❓ *${item.question}*\n│\n│ ⏳ সময়: ৬০ সেকেন্ড\n│ 🏆 যে আগে সঠিক উত্তর দেবে, সে জিতবে!\n│\n╰━━━━━━ 🩵 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩵 ━━━━━━╯` });
+    return send({ text: `🟣💜🔮💜🟣\n╭━━━〔 🔮 𝐇𝐔𝐉𝐔𝐑 𝐐𝐔𝐈𝐙 〕━━━╮\n│\n│ ❓ *${item.question}*\n│\n│ ⏳ সময়: ৬০ সেকেন্ড\n│ 🏆 যে আগে সঠিক উত্তর দেবে, সে জিতবে!\n╰━━━━━━ 💜 𝐐𝐔𝐈𝐙 𝐂𝐋𝐔𝐁 💜 ━━━━━━╯\n🟣💜🔮━━━━━━━━━━━━🔮💜🟣` });
   }
 
   if (command === '/badword') {
@@ -170,7 +170,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
   if (command === '/summary') {
     const stats = getGroupActivitySummary(groupJid, 24);
     const top = stats.top.map((item, i) => `${['🥇','🥈','🥉'][i]} @${item.user_jid.split('@')[0]} — ${item.messages} messages`).join('\n');
-    return send({ text: `📊 *LAST 24 HOURS SUMMARY*\n━━━━━━━━━━━━━━━━━━\n💬 Messages: *${stats.messages}*\n👥 Active members: *${stats.members}*\n🔥 Most active:\n${top || 'এখনো Activity নেই।'}\n━━━━━━━━━━━━━━━━━━`, mentions: stats.top.map(item => item.user_jid) });
+    return send({ text: `🩵🔹📊🔹🩵\n╭━━〔 🫧 𝐆𝐑𝐎𝐔𝐏 𝐒𝐔𝐌𝐌𝐀𝐑𝐘 〕━━╮\n│ 💬 Messages: *${stats.messages}*\n│ 👥 Active members: *${stats.members}*\n│ 🔥 Most active:\n${top || 'এখনো Activity নেই।'}\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯\n🩵🔹━━━━━━━━━━━━🔹🩵`, mentions: stats.top.map(item => item.user_jid) });
   }
 
   if (command === '/poll') {
@@ -178,7 +178,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     if (parts.length < 3) return send({ text: 'ব্যবহার: /poll প্রশ্ন | Option 1 | Option 2 (সর্বোচ্চ ৫টি Option)' });
     const [question, ...options] = parts;
     if (!createPoll(groupJid, question, options)) return send({ text: 'একটি Poll আগে থেকেই চলছে, অথবা অন্তত ২টি Option দিতে হবে।' });
-    return send({ text: `📊 *${question.trim()}*\n${options.map((option, i) => `${i + 1}. ${option.trim()}`).join('\n')}\n\nVote দিতে: */vote নম্বর*\nফলাফল: */pollresult*` });
+    return send({ text: `🟠🧡📊🧡🟠\n╭━━━〔 📊 𝐂𝐈𝐑𝐂𝐋𝐄 𝐏𝐎𝐋𝐋 〕━━━╮\n│ *${question.trim()}*\n│\n${options.map((option, i) => `│ ${i + 1}. ${option.trim()}`).join('\n')}\n│\n│ Vote: */vote নম্বর*\n│ ফলাফল: */pollresult*\n╰━━━━━━ 🧡 𝐇𝐔𝐉𝐔𝐑 🧡 ━━━━━━╯\n🟠🧡━━━━━━━━━━━━🧡🟠` });
   }
   if (command === '/vote') {
     const result = votePoll(groupJid, senderJid, arg);
@@ -369,7 +369,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       ? '\\n🎂 জন্মদিন: *' + birthdayLabel(birthday) + '*\\n⏳ বাকি: *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা · ' + fmt(countdown.minutes) + ' মিনিট*'
       : '\\n🎂 জন্মদিন: এখনো দেওয়া হয়নি';
     const heading = targetJid === senderJid ? 'তোমার INTRO CARD' : 'MEMBER INTRO CARD';
-    return send({ text: '🪪 *' + heading + '*\\n━━━━━━━━━━━━━━━━━━\\n' + lines.join('\\n') + birthdayLine + '\\n━━━━━━━━━━━━━━━━━━\\n' + (targetJid === senderJid ? 'তথ্য পরিবর্তন করতে Welcome Message-এর রিপ্লাই দাও। 👻' : '👑 Owner view'), mentions: targetJid === senderJid ? [] : [targetJid] });
+    return send({ text: '🩵🔹🪪🔹🩵\\n╭━━━〔 🪪 *' + heading + '* 〕━━━╮\\n' + lines.join('\\n') + birthdayLine + '\\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯\\n' + (targetJid === senderJid ? '✎ তথ্য পরিবর্তন করতে Welcome Message-এর রিপ্লাই দাও।' : '👑 Owner view') + '\\n🩵🔹━━━━━━━━━━━━🔹🩵', mentions: targetJid === senderJid ? [] : [targetJid] });
   }
 
   if (command === '/birthday') {
@@ -378,7 +378,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const countdown = bday ? formatBirthdayCountdown(bday) : null;
       const fmt = value => new Intl.NumberFormat('bn-BD').format(value);
       const message = bday
-        ? '╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐀𝐑𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(bday) + '*\n│ ✨ তোমার বিশেষ দিন HUJUR-এর কাছে সংরক্ষিত।\n│\n│ ⏳ *পরের জন্মদিন বাকি*\n│ *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n│ *' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n│\n│ ✎ পরিবর্তন: /birthday DD/MM\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯'
+        ? '🌸💗🎀💗🌸\n╭━━━〔 🎀 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐀𝐑𝐃 〕━━━╮\n│ 🎂 তারিখ: *' + birthdayLabel(bday) + '*\n│ ✨ তোমার বিশেষ দিন HUJUR-এর কাছে সংরক্ষিত।\n│\n│ ⏳ *পরের জন্মদিন বাকি*\n│ *' + fmt(countdown.days) + ' দিন · ' + fmt(countdown.hours) + ' ঘণ্টা*\n│ *' + fmt(countdown.minutes) + ' মিনিট · ' + fmt(countdown.seconds) + ' সেকেন্ড*\n│\n│ ✎ পরিবর্তন: /birthday DD/MM\n╰━━━━━━ 💗 𝐇𝐔𝐉𝐔𝐑 💗 ━━━━━━╯\n🌸💗━━━━━━━━━━━━💗🌸'
         : '╭━━━〔 🫧 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕━━━╮\n│ তোমার জন্মদিন এখনো সেট করা হয়নি।\n│\n│ 📅 তারিখ দিতে লিখো: /birthday DD/MM\n│ অথবা HUJUR-কে শুধু জন্মদিনের তারিখ বলো।\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯';
       return send({ text: message });
     }
@@ -393,7 +393,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
     if (command === '/rank' && mention && sameAccount(senderJid, ownerJid)) {
       const target = getMember(groupJid, mention);
       return send({ text: target
-        ? `╭━━━〔 💠 𝐌𝐄𝐌𝐁𝐄𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 👤 @${mention.split('@')[0]}\n│\n│ 🫐 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${target.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(target.xp)}*\n╰━━━━━━ 🩵 𝐇𝐔𝐉𝐔𝐑 🩵 ━━━━━━╯`
+        ? `🏆🟡✨🟡🏆\n╭━━━〔 👑 𝐌𝐄𝐌𝐁𝐄𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 👤 @${mention.split('@')[0]}\n│\n│ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏: *${target.xp}*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(target.xp)}*\n╰━━━━━━ 🏆 𝐇𝐔𝐉𝐔𝐑 🏆 ━━━━━━╯\n🏆🟡━━━━━━━━━━━━🟡🏆`
         : '🔎 Member data not found.', mentions: [mention] });
     }
     if (command === '/rank') {
@@ -401,7 +401,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
       const all = getLeaderboard(groupJid, 10000);
       const position = all.findIndex(x => x.user_jid === senderJid) + 1;
       return send({ text: own
-        ? `╭━━━〔 🦋 𝐘𝐎𝐔𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 🥇 𝐏𝐎𝐒𝐈𝐓𝐈𝐎𝐍: *#${position || '—'}*\n│\n│ 💎 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄: *${own.xp} XP*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(own.xp)}*\n╰━━━━━━ 🫐 𝐄𝐀𝐑𝐍 𝐘𝐎𝐔𝐑 𝐏𝐋𝐀𝐂𝐄 🫐 ━━━━━━╯`
+        ? `🏆🟡✨🟡🏆\n╭━━━〔 👑 𝐘𝐎𝐔𝐑 𝐑𝐀𝐍𝐊 〕━━━╮\n│ 🥇 𝐏𝐎𝐒𝐈𝐓𝐈𝐎𝐍: *#${position || '—'}*\n│\n│ 💎 𝐄𝐗𝐏𝐄𝐑𝐈𝐄𝐍𝐂𝐄: *${own.xp} XP*\n│ ⚡ 𝐋𝐄𝐕𝐄𝐋: *${levelFor(own.xp)}*\n╰━━━━━━ 🏆 𝐄𝐀𝐑𝐍 𝐘𝐎𝐔𝐑 𝐏𝐋𝐀𝐂𝐄 🏆 ━━━━━━╯\n🏆🟡━━━━━━━━━━━━🟡🏆`
         : '📊 Your rank data is not ready yet. Keep chatting to get started!' });
     }
     const top = getLeaderboard(groupJid, 10);
