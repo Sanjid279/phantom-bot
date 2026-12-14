@@ -135,6 +135,29 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
   }
 
 
+  if (command === '/userinfo') {
+    if (!sameAccount(senderJid, ownerJid)) {
+      return send({ text: '⛔ শুধু Owner এই তথ্য দেখতে পারবে।' });
+    }
+    if (!mention) return send({ text: 'ব্যবহার: /userinfo @member' });
+    const member = getMember(groupJid, mention);
+    const intro = getIntro(groupJid, mention);
+    const birthday = getBirthday(groupJid, mention);
+    if (!member && !intro && !birthday) {
+      return send({ text: 'এই Member-এর কোনো তথ্য পাওয়া যায়নি।' });
+    }
+    return send({ text: `👤 *MEMBER INFO*
+━━━━━━━━━━━━━━━━━━
+নাম: ${intro?.name || '—'}
+বাড়ি: ${intro?.home || '—'}
+পড়াশোনা: ${intro?.study || '—'}
+বয়স: ${intro?.age || '—'}
+⭐ XP: ${member?.xp ?? 0}
+💬 Messages: ${member?.messages ?? 0}
+🎂 Birthday: ${birthday ? birthdayLabel(birthday) : '—'}
+━━━━━━━━━━━━━━━━━━`, mentions: [mention] });
+  }
+
   if (command === '/intro') {
     const targetJid = mention && sameAccount(senderJid, ownerJid) ? mention : senderJid;
     const intro = getIntro(groupJid, targetJid);
