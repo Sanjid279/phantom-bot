@@ -407,13 +407,7 @@ ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention
     const top = getLeaderboard(groupJid, 10);
     const medals = ['🥇', '🥈', '🥉'];
     const lines = top.map((m, i) => `${medals[i] || '🔹'} *#${i + 1}*  @${m.user_jid.split('@')[0]}\n      ${m.xp} XP  ·  Level ${levelFor(m.xp)}`);
-    return send({ text:
-`🏆 *ＴＨＥ ＩＮＮＥＲ ＣＩＲＣＬＥ*
-*TOP 10 LEADERBOARD*
-━━━━━━━━━━━━━━━━━━
-${lines.join('\n\n') || 'No rankings yet. Be the first to earn XP!'}
-━━━━━━━━━━━━━━━━━━
-*Every message counts. Every level tells a story.* 👻`, mentions: top.map(x => x.user_jid) });
+    return send({ text: `🏆🟡✨🟡🏆\n╭━━━〔 👑 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 〕━━━╮\n│       𝐓𝐎𝐏 𝟏𝟎 𝐋𝐄𝐀𝐃𝐄𝐑𝐁𝐎𝐀𝐑𝐃\n╰━━━━━━━━━━━━━━━━━━━━╯\n${lines.join('\\n\\n') || 'No rankings yet. Be the first to earn XP!'}\n🏆🟡━━━━━━━━━━━━━━━━🟡🏆\n*Every message counts. Every level tells a story.*`, mentions: top.map(x => x.user_jid) });
   }
 
 
