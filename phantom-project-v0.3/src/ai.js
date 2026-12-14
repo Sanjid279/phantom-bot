@@ -1,5 +1,5 @@
 const API_KEY = process.env.GEMINI_API_KEY || '';
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent';
 
 const histories = new Map();
@@ -33,15 +33,33 @@ function botNumberFrom(jid) {
   return String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 }
 
-export function isAIRequest(msg, text, botJid) {
-  const context = msg.message?.extendedTextMessage?.contextInfo ||
-    msg.message?.imageMessage?.contextInfo || {};
+export function isAIRequest(msg, text, botJids) {
+  const context =
+    msg.message?.extendedTextMessage?.contextInfo ||
+    msg.message?.imageMessage?.contextInfo ||
+    msg.message?.videoMessage?.contextInfo ||
+    msg.message?.documentMessage?.contextInfo ||
+    {};
+  const identities = (Array.isArray(botJids) ? botJids : [botJids])
+    .filter(Boolean)
+    .map(jid => ({
+      raw: String(jid).split(':')[0],
+      number: botNumberFrom(jid)
+    }));
+  const matchesBot = jid => {
+    if (!jid) return false;
+    const raw = String(jid).split(':')[0];
+    const number = botNumberFrom(jid);
+    return identities.some(identity =>
+      raw === identity.raw ||
+      (number && identity.number && number === identity.number)
+    );
+  };
   const mentioned = context.mentionedJid || [];
-  const botNumber = botNumberFrom(botJid);
-  const hasMention = mentioned.some(jid => botNumberFrom(jid) === botNumber);
-  const repliedToBot = botNumberFrom(context.participant) === botNumber && Boolean(botNumber);
-  const addressedByName = /(^|[^a-z])(?:hey\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\s*ফ্যান্টম/i.test(text);
-  return Boolean(addressedByName || (botNumber && (hasMention || repliedToBot)));
+  const hasMention = mentioned.some(matchesBot);
+  const repliedToBot = matchesBot(context.participant);
+  const addressedByName = /(^|[^a-z])(?:hey\\s+)?phantom([^a-z]|$)|ফ্যান্টম|হে\\s*ফ্যান্টম/i.test(String(text || ''));
+  return Boolean(addressedByName || hasMention || repliedToBot);
 }
 
 // Store short group context without sending member phone numbers or JIDs to Gemini.
@@ -101,9 +119,9 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents,
-        generationConfig: { temperature: direct ? 0.9 : 0.95, maxOutputTokens: 180 }
+        generationConfig: { temperature: direct ? 0.75 : 0.85, maxOutputTokens: 120 }
       }),
-      signal: AbortSignal.timeout(20_000)
+      signal: AbortSignal.timeout(15_000)
     });
   } catch (error) {
     console.error('PHANTOM AI network request failed:', {
