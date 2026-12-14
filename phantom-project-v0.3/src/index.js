@@ -240,7 +240,17 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
       }
 
       const isCommand = text.trim().startsWith('/');
-      recordMessage(groupJid, senderJid, COOLDOWN, !isCommand);
+      const isBotAccount = sameAccount(senderJid, sock.user?.id) || sameAccount(senderJid, sock.user?.lid);
+      let dailyEligible = !isBotAccount && !sameAccount(senderJid, OWNER_JID);
+      if (dailyEligible && !isCommand) {
+        try {
+          if (await isGroupAdmin(sock, groupJid, senderJid)) dailyEligible = false;
+        } catch (error) {
+          console.error('HUJUR: Could not verify admin status for Daily XP:', error);
+          dailyEligible = false;
+        }
+      }
+      if (!isBotAccount) recordMessage(groupJid, senderJid, COOLDOWN, !isCommand, dailyEligible);
       if (!isCommand) rememberGroupMessage(groupJid, senderJid, text);
       if (isCommand) {
         await handleCommand(sock, msg, groupJid, senderJid, text, OWNER_JID);
