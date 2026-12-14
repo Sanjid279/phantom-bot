@@ -175,10 +175,10 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
       if (quotedText.includes('WELCOME TO THE GROUP')) {
         const fields = {};
         const labels = [
-          ['name', /^(?:name|নাম)\s*[:：-]\s*(.+)$/i],
-          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\s*[:：-]\s*(.+)$/i],
-          ['age', /^(?:age|বয়স|বয়স)\s*[:：-]\s*(.+)$/i],
-          ['study', /^(?:study|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\s*[:：-]\s*(.+)$/i]
+          ['name', /^(?:name|নাম)\s*[:：-]?\s*(.+)$/i],
+          ['home', /^(?:home|hometown|বাড়ি|বাড়ি|বাসা|গ্রাম|ঠিকানা)\s*[:：-]?\s*(.+)$/i],
+          ['age', /^(?:age|বয়স|বয়স)\s*[:：-]?\s*(.+)$/i],
+          ['study', /^(?:study|sturdy|education|পড়াশোনা|পড়াশোনা|শিক্ষা)\s*[:：-]?\s*(.+)$/i]
         ];
         for (const line of text.split(/\r?\n/)) {
           const clean = line.trim().replace(/^[•*-]\s*/, '');
