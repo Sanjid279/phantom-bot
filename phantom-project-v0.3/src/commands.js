@@ -1,5 +1,5 @@
 import {
-  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward
+  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
@@ -134,6 +134,31 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
     }
   }
 
+
+  if (command === '/warn') {
+    if (!sameAccount(senderJid, ownerJid)) {
+      return send({ text: '⛔ শুধু Owner কাউকে Warning দিতে পারবে।' });
+    }
+    if (!mention) return send({ text: 'ব্যবহার: /warn @member কারণ' });
+    const reason = arg.replace(/@\\d+/g, '').trim() || 'কারণ উল্লেখ করা হয়নি';
+    const warnings = addMemberWarning(groupJid, mention, reason, senderJid);
+    return send({ text: `⚠️ *HUJUR WARNING #${warnings.length}*
+@ ${mention.split('@')[0]}-কে Warning দেওয়া হয়েছে।
+📝 কারণ: ${reason}
+👑 Owner-এর কাছে Warning সংরক্ষিত থাকবে।`, mentions: [mention] });
+  }
+
+  if (command === '/warnlist') {
+    if (!sameAccount(senderJid, ownerJid)) {
+      return send({ text: '⛔ শুধু Owner Warning history দেখতে পারবে।' });
+    }
+    if (!mention) return send({ text: 'ব্যবহার: /warnlist @member' });
+    const warnings = getMemberWarnings(groupJid, mention, 10);
+    const lines = warnings.map((w, i) => `${i + 1}. ${w.reason || 'কারণ নেই'} — ${new Date(w.created_at).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka' })}`);
+    return send({ text: `📋 *WARNING HISTORY*
+@ ${mention.split('@')[0]}
+${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention] });
+  }
 
   if (command === '/userinfo') {
     if (!sameAccount(senderJid, ownerJid)) {
