@@ -126,7 +126,7 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
     let allowed = sameAccount(senderJid, ownerJid);
     if (!allowed) { try { allowed = await isGroupAdmin(sock, groupJid, senderJid); } catch { allowed = false; } }
     if (!allowed) return send({ text: '⛔ শুধু Group Admin বা Owner Bad Words Filter পরিবর্তন করতে পারবে।' });
-    const [action, ...wordParts] = arg.split(/\\s+/);
+    const [action, ...wordParts] = arg.split(/\s+/);
     const word = wordParts.join(' ').trim();
     if (action === 'list') return send({ text: '🚫 *BAD WORD FILTER*\n' + (getBadWords(groupJid).join(', ') || 'এখনো কোনো শব্দ যোগ করা হয়নি।') });
     if (!word) return send({ text: 'ব্যবহার: /badword add শব্দ অথবা /badword remove শব্দ' });
@@ -156,8 +156,8 @@ export async function handleCommand(sock, msg, groupJid, senderJid, text, ownerJ
 
   if (command === '/badge') {
     if (!sameAccount(senderJid, ownerJid)) return send({ text: '⛔ Custom Badge শুধু Owner দিতে পারবে।' });
-    if (!mention || !arg.replace(/@\\d+/g, '').trim()) return send({ text: 'ব্যবহার: /badge @member Badge Name' });
-    const badge = arg.replace(/@\\d+/g, '').trim();
+    if (!mention || !arg.replace(/@\d+/g, '').trim()) return send({ text: 'ব্যবহার: /badge @member Badge Name' });
+    const badge = arg.replace(/@\d+/g, '').trim();
     return send({ text: addMemberBadge(groupJid, mention, badge) ? '🏅 Custom Badge দেওয়া হয়েছে!' : 'Badge আগে থেকেই আছে বা নামটি ফাঁকা।', mentions: [mention] });
   }
 
