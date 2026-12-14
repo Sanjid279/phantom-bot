@@ -48,7 +48,7 @@ function birthdayLabel(monthDay) {
 
 const QUIZ_QUESTIONS = [
   { question: 'বাংলাদেশের জাতীয় ফুল কোনটি?', answers: ['শাপলা', 'shapla'] },
-  { question: 'পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?', answers: ['প্রশান্ত মহাসাগর', 'প্রশান্ত', 'pacific ocean', 'pacific'] },
+  { question: 'পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?', answers: ['প্রশান্ত মহাসাগর', 'প্রশান্ত', 'pacific ocean', 'pacific', 'prosanto moha sagor', 'prosanto mohasagor', 'proshanto moha sagor', 'proshanto mohasagor', 'prashanto moha sagor', 'prashanto mohasagor', 'pacific sagor'] },
   { question: 'বাংলাদেশের স্বাধীনতা দিবস কবে?', answers: ['২৬ মার্চ', '26 march', 'march 26'] },
   { question: 'এক সপ্তাহে কয় দিন?', answers: ['৭', '7', 'সাত', 'seven', '7 দিন', '৭ দিন', '7din', '7days', '7 days', 'seven days', 'seven day'] },
   { question: 'বাংলাদেশের জাতীয় ফল কোনটি?', answers: ['কাঁঠাল', 'কাঠাল', 'jackfruit'] }
