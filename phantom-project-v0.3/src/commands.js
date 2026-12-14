@@ -1,5 +1,5 @@
 import {
-  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings
+  getMember, getLeaderboard, getDailyLeaderboard, setBirthday, getBirthday, getIntro, claimDailyReward, addMemberWarning, getMemberWarnings, resetMemberWarnings
 } from './database.js';
 import { parseBirthday, formatBirthdayCountdown } from './birthday.js';
 
@@ -158,6 +158,17 @@ ${permanentLines.join('\n') || 'এখনো কোনো Permanent XP ranking �
     return send({ text: `📋 *WARNING HISTORY*
 @ ${mention.split('@')[0]}
 ${lines.join('\\n') || 'কোনো Warning নেই।'}`, mentions: [mention] });
+  }
+
+  if (command === '/warnreset') {
+    if (!sameAccount(senderJid, ownerJid)) {
+      return send({ text: '⛔ শুধু Owner Warning reset করতে পারবে।' });
+    }
+    if (!mention) return send({ text: 'ব্যবহার: /warnreset @member' });
+    const removed = resetMemberWarnings(groupJid, mention);
+    return send({ text: removed
+      ? `🧹 @${mention.split('@')[0]}-এর *${removed}টি Warning* মুছে দেওয়া হয়েছে।\nএখন তার Warning history পরিষ্কার। 👻`
+      : 'এই Member-এর কোনো Warning সংরক্ষিত ছিল না।', mentions: [mention] });
   }
 
   if (command === '/userinfo') {
