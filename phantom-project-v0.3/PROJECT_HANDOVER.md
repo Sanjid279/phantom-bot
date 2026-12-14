@@ -102,7 +102,7 @@ Latest design commits updated `src/commands.js`, `src/index.js`, and `src/birthd
 
 ## Known follow-ups / cautions
 
-1. **Card redesign:** The next requested work is to improve message-card decoration and apply distinct visual themes. Inspect all current message templates first; update in small, safe batches.
+1. **Card redesign:** First royal color-theme pass is committed. Profile uses blue, rank/leaderboard gold, welcome green, goodbye neutral white, quiz purple, birthday pink, group summary blue, daily reward gold accents, achievements purple, and language moderation red. Some secondary responses (such as quiz feedback/winner, some warning variants, poll results and unconfigured birthday states) may still need visual cleanup. Preserve command logic.
 2. **Quiz answer matching:** Current quiz uses a list of accepted strings and normalization (lowercase/removing spaces and punctuation). Some transliterated answers for the Pacific Ocean question have been added. General meaning-based/fuzzy answer matching has NOT been implemented.
 3. **Quiz lifecycle:** Quiz state is held in an in-memory Map; active quizzes are lost if the bot restarts. Wrong answers currently receive feedback while a quiz is active.
 4. **Poll lifecycle:** Poll state is in memory; a restart can lose the active poll and votes.
@@ -115,7 +115,7 @@ Latest design commits updated `src/commands.js`, `src/index.js`, and `src/birthd
 These are blob SHAs from the source files fetched on 2026-12-14 (not a promise that they remain latest after future commits):
 
 - `package.json`: `c7f0225157f0979a7a1e776bddb509892188b1e2`
-- `src/commands.js`: `7d3a170b93289348418a85a42263ee6ce9a6bcb8`
+- `src/commands.js`: `f89ace726925ea639082b9ced78eb62aac51435f`
 - `src/database.js`: `04408ee4ffc163d70ef056b2f0db3859f53eae82`
 
 ## Safe continuation checklist
