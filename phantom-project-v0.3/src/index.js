@@ -248,16 +248,16 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
           await sock.sendMessage(groupJid, {
             text: `🎉 *জন্মদিন সংরক্ষণ করা হয়েছে!*
 ━━━━━━━━━━━━━━━━━━
-🎂 জন্মদিন: *\${day} \${monthName}*
+🎂 জন্মদিন: *${fmt(day)} ${monthName}*
 ✨ তোমার বিশেষ দিনটি PHANTOM মনে রাখবে।
 
 ⏳ *পরের জন্মদিন বাকি*
-*\${fmt(countdown.days)} দিন · \${fmt(countdown.hours)} ঘণ্টা*
-*\${fmt(countdown.minutes)} মিনিট · \${fmt(countdown.seconds)} সেকেন্ড*
+*${fmt(countdown.days)} দিন · ${fmt(countdown.hours)} ঘণ্টা*
+*${fmt(countdown.minutes)} মিনিট · ${fmt(countdown.seconds)} সেকেন্ড*
 ━━━━━━━━━━━━━━━━━━
-উদযাপনের প্রস্তুতি শুরু হয়ে গেল! 👻🎈`,
-            mentions: [senderJid]
+উদযাপনের প্রস্তুতি শুরু হয়ে গেল! 👻🎈`
           }, { quoted: msg });
+          continue;
         } else if (birthdayIntent) {
           await sock.sendMessage(groupJid, {
             text: `🎂 জন্মদিনের কথা বুঝেছি, কিন্তু তারিখটা বুঝতে পারিনি। 😅
