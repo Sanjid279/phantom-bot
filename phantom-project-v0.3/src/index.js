@@ -188,6 +188,21 @@ sock.ev.on('group-participants.update', async ({ id, participants, action }) => 
               text: warning,
               mentions: [senderJid]
             }, { quoted: msg });
+
+            // Three link violations: issue the third warning, then remove the member.
+            if (warningCount >= 3) {
+              try {
+                await sock.groupParticipantsUpdate(groupJid, [senderJid], 'remove');
+                await sock.sendMessage(groupJid, {
+                  text: '👢 *LINK RULE: MEMBER REMOVED*\\nতিনবার সতর্ক করার পরও লিংক শেয়ার করায় সদস্যটিকে গ্রুপ থেকে সরানো হয়েছে।'
+                });
+              } catch (kickError) {
+                console.error('PHANTOM: Could not remove link violator. Check bot admin permissions and WhatsApp group role hierarchy:', kickError);
+                await sock.sendMessage(groupJid, {
+                  text: '⚠️ তিনটি Warning দেওয়া হয়েছে, কিন্তু সদস্যটিকে Remove করতে পারিনি। PHANTOM-এর Admin permission পরীক্ষা করো।'
+                });
+              }
+            }
             continue;
           }
         } catch (error) {
