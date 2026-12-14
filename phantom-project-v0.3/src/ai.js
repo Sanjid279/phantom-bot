@@ -161,16 +161,36 @@ export async function replyWithAI(sock, msg, groupJid, senderJid, text, { direct
   let data;
 
   try {
-    response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { temperature: direct ? 0.75 : 0.85, maxOutputTokens: 120 }
-      }),
-      signal: AbortSignal.timeout(15_000)
-    });
+    // Retry once when Gemini is temporarily overloaded or a request times out.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents,
+            generationConfig: { temperature: direct ? 0.75 : 0.85, maxOutputTokens: 120 }
+          }),
+          signal: AbortSignal.timeout(18_000)
+        });
+
+        const temporaryFailure = [429, 500, 502, 503, 504].includes(response.status);
+        if (!temporaryFailure || attempt === 1) break;
+
+        console.warn('HUJUR AI: Gemini temporarily unavailable; retrying once.', {
+          status: response.status
+        });
+      } catch (requestError) {
+        if (attempt === 1) throw requestError;
+        console.warn('HUJUR AI: request timed out or network failed; retrying once.', {
+          name: requestError.name,
+          message: requestError.message
+        });
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 1200));
+    }
   } catch (error) {
     console.error('HUJUR AI network request failed:', {
       name: error.name,
