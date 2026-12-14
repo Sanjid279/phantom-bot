@@ -3,7 +3,7 @@ import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers } from 
 import pino from 'pino';
 import 'dotenv/config';
 import { recordMessage, markBirthdayPrompt, ensureMember, hasPendingBirthday, setBirthday, setIntro, addLinkWarning } from './database.js';
-import { handleCommand, detectNaturalCommand } from './commands.js';
+import { handleCommand, detectNaturalCommand, handleQuizAnswer } from './commands.js';
 import { runBirthdayChecks, parseBirthday, formatBirthdayCountdown } from './birthday.js';
 import { isAIRequest, replyWithAI, rememberGroupMessage, shouldAIJoinConversation } from './ai.js';
 
@@ -325,6 +325,8 @@ HUJUR তোমার তথ্য ও Birthday সংরক্ষণ করব�
           console.error('HUJUR: Anti-spam check failed:', error);
         }
       }
+
+      if (await handleQuizAnswer(sock, msg, groupJid, senderJid, text)) continue;
 
       // Accept birthday dates as direct replies or inside natural messages.
       const birthdayIntent = /birthday|birth day|জন্মদিন|জন্ম\s*দিন|jonmodin|jormodin|jonomdin|jonmo\s*din/i.test(text);
