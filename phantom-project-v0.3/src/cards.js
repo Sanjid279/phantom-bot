@@ -15,19 +15,28 @@ const frame = ({ edge, title, heading, lines = [], commands = '', brand }) => {
 };
 
 export function profileCard({ member, level, rank, tag }) {
-  return frame({
-    edge: '🩵', title: '🫧💙 𝐁𝐋𝐔𝐄 𝐑𝐎𝐘𝐀𝐋 💙🫧', heading: '👑 𝐌𝐄𝐌𝐁𝐄𝐑',
-    lines: [
-      `𓆩🦋𓆪 @${tag} 𓆩🦋𓆪`,
-      `🪼 𝐋𝐄𝐕𝐄𝐋 ${level} 🪼`,
-      '💠〔 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 〕💠',
-      `🦋 𝐑𝐀𝐍𝐊 ➤ #${rank}`,
-      `💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${member.xp}`,
-      `🫐 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${member.messages}`
-    ],
-    commands: '/p Profile  •  /r Rank',
-    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
-  });
+  return [
+    '🩵🔹🔷💠🔹🔹🔹🔹💠🔷🔹🩵',
+    '....  🫧💠💙 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 💙💠.    🫧',
+    '🔷╔═〔 👑 𝐌𝐄𝐌𝐁𝐄𝐑 〕═╗🔷',
+    `🩵║ 𓆩🦋𓆪 ${tag} 𓆩🦋𓆪 ║`,
+    `💠║ 🪼 𝐋𝐄𝐕𝐄𝐋 ${level} 🪼 ║    . . .    💠`,
+    '🔷╚━━━━━━━━━━━━━━╝     🔷',
+    '🩵🔹╭━━━━━━━━━━━━╮🔹💠',
+    `💠┃ 🦋 𝐑𝐀𝐍𝐊 ➤ #${rank} ┃ 💠`,
+    `🔷┃ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${member.xp} ┃`,
+    `💠┃ 🫐 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${member.messages} ┃`,
+    '🩵🔹╰━━━━━━━━━━━━╯🔹🩵',
+    '🔷💠   ━━━ 👑 𝐇𝐔𝐉𝐔𝐑 ━━━   💠',
+    '🩵..     𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄    🩵',
+    '     🔷💠━━━━━━━━━━━━💠 🔷',
+    '╭━━━━━━━━━━━━━━━━━━╮',
+    '┃ 👤 𝐏𝐑𝐎𝐅𝐈𝐋𝐄',
+    '┃ /profile — নিজের প্রোফাইল',
+    '┃ /rank — নিজের র‍্যাঙ্ক',
+    '┃ /birthday — জন্মদিন',
+    '╰━━━━━━━━━━━━━━━━━━╯'
+  ].join('\\n');
 }
 
 export function rankCard({ tag, rank, xp, level }) {
