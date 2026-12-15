@@ -15,18 +15,20 @@ const frame = ({ edge, title, heading, lines = [], commands = '', brand }) => {
 };
 
 export function profileCard({ member, level, rank, tag }) {
+  const number = value => new Intl.NumberFormat('en-US').format(value || 0);
+  const rankText = String(rank).padStart(2, '0');
   return [
-    '🩵🔹🔷💠🔹🔹🔹🔹💠🔷🔹🩵',
-    '....  🫧💠💙 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 💙💠.    🫧',
-    '🔷╔═〔 👑 𝐌𝐄𝐌𝐁𝐄𝐑 〕═╗🔷',
+    '🩵🔹🔷💠🔹🔹🔹🔹💠🔷..   🩵',
+    '....  🫧💠💙 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 💙💠.   🫧',
+    '🔷╔═〔 👑 𝐌𝐄𝐌𝐁𝐄𝐑 〕═   🔷',
     `🩵║ 𓆩🦋𓆪 ${tag} 𓆩🦋𓆪 ║`,
-    `💠║ 🪼 𝐋𝐄𝐕𝐄𝐋 ${level} 🪼 ║    . . .    💠`,
-    '🔷╚━━━━━━━━━━━━━━╝     🔷',
-    '🩵🔹╭━━━━━━━━━━━━╮🔹💠',
-    `💠┃ 🦋 𝐑𝐀𝐍𝐊 ➤ #${rank} ┃ 💠`,
-    `🔷┃ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${member.xp} ┃`,
-    `💠┃ 🫐 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${member.messages} ┃`,
-    '🩵🔹╰━━━━━━━━━━━━╯🔹🩵',
+    `💠║ 🪼 𝐋𝐄𝐕𝐄𝐋 ${level} 🪼 ║    . . .   💠`,
+    '🔷╚━━━━━━━━━━━━━━╝    🔷',
+    '🩵🔹╭━━━━━━━━━━━━╮.   💠',
+    `💠┃ 🦋 𝐑𝐀𝐍𝐊 ➤ #${rankText} ┃ 💠`,
+    `🔷┃ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${number(member.xp)} ┃`,
+    `💠┃ 🫐 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${number(member.messages)} ┃`,
+    '🩵🔹╰━━━━━━━━━━━━╯..  🩵',
     '🔷💠   ━━━ 👑 𝐇𝐔𝐉𝐔𝐑 ━━━   💠',
     '🩵..     𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄    🩵',
     '     🔷💠━━━━━━━━━━━━💠 🔷',
