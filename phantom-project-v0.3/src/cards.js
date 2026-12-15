@@ -1,248 +1,161 @@
-const footer = (theme, commands) =>
-  `\n\n       👑 𝐇𝐔𝐉𝐔𝐑 👑\n   ${theme.brand}\n${theme.bottom}`;
+const frame = ({ edge, title, heading, lines = [], commands = '', brand }) => {
+  const side = (value = '') => \`${edge}┃ ${value} ┃${edge}\`;
+  const body = lines.map(side).join('\\n');
+  const commandLine = commands ? \`${edge}⚡ ${commands} ${edge}\` : '';
+  return [
+    \`${edge}━━━━━━━━━━━━━━━━━━${edge}\`,
+    \`   ${title}\`,
+    \`${edge}╔══〔 ${heading} 〕══╗${edge}\`,
+    body,
+    commandLine,
+    \`${edge}╠══ 👑 𝐇𝐔𝐉𝐔𝐑 ══╣${edge}\`,
+    \`${edge}  ${brand}  ${edge}\`,
+    \`${edge}━━━━━━━━━━━━━━━━━━${edge}\`
+  ].filter(Boolean).join('\\n');
+};
 
-// Decorative Unicode is intentionally kept compact for WhatsApp mobile.
 export function profileCard({ member, level, rank, tag }) {
-  return `🩵🔹🔷💠🔹🔹🔹🔹🔹🔹💠🔷🔹🩵
-   🫧💙 𝐁𝐋𝐔𝐄 𝐑𝐎𝐘𝐀𝐋 💙🫧
-🔹🔷╔═══〔 👑 𝐌𝐄𝐌𝐁𝐄𝐑 〕═══╗🔷🔹
-💠║　　　　　　　　　　　║💠
-🩵║　𓆩🦋𓆪 @${tag} 𓆩🦋𓆪　║🩵
-💠║　　　　　　　　　　　║💠
-🔹║　🪼 𝐋𝐄𝐕𝐄𝐋 ${level} 🪼　║🔹
-🔷╚━━━━━━━━━━━━━━━╝🔷
-💙🔹💠〔 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 𝐒𝐓𝐀𝐓𝐒 〕💠🔹💙
-🩵🔹╭━━━━━━━━━━━━━━╮🔹🩵
-💠┃ 🦋 𝐑𝐀𝐍𝐊　　 ➤ #${rank} ┃💠
-🔷┃ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${member.xp} ┃🔷
-💠┃ 🫐 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${member.messages} ┃💠
-🩵🔹╰━━━━━━━━━━━━━━╯🔹🩵
-🔷💠〔 ⚡ 𝐐𝐔𝐈𝐂𝐊 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒 〕💠🔷
-🩵 /profile  •  /rank  •  /top
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　🩵 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩵
-🩵🔹🔷💠━━━━━━━━━━━━💠🔷🔹🩵`;
+  return frame({
+    edge: '🩵', title: '🫧💙 𝐁𝐋𝐔𝐄 𝐑𝐎𝐘𝐀𝐋 💙🫧', heading: '👑 𝐌𝐄𝐌𝐁𝐄𝐑',
+    lines: [
+      \`𓆩🦋𓆪 @${tag} 𓆩🦋𓆪\`,
+      \`🪼 𝐋𝐄𝐕𝐄𝐋 ${level} 🪼\`,
+      '💠〔 𝐏𝐑𝐎𝐅𝐈𝐋𝐄 〕💠',
+      \`🦋 𝐑𝐀𝐍𝐊 ➤ #${rank}\`,
+      \`💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${member.xp}\`,
+      \`🫐 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${member.messages}\`
+    ],
+    commands: '/p Profile  •  /r Rank',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function rankCard({ tag, rank, xp, level }) {
-  return `💛✨👑🌟💛🌟🌟🌟💛👑✨💛
-   🎀💛 𝐆𝐎𝐋𝐃 𝐑𝐎𝐘𝐀𝐋 💛🎀
-✨👑╔═══〔 🏆 𝐌𝐘 𝐑𝐀𝐍𝐊 〕═══╗👑✨
-💛║　　　　　　　　　　　║💛
-🌟║　𓆩👑𓆪 @${tag} 𓆩👑𓆪　║🌟
-💛║　　　　　　　　　　　║💛
-✨║　🥇 𝐑𝐀𝐍𝐊 #${rank} 🥇　║✨
-👑╚━━━━━━━━━━━━━━━╝👑
-💛✨〔 𝐑𝐀𝐍𝐊 𝐒𝐓𝐀𝐓𝐒 〕✨💛
-🌟💛╭━━━━━━━━━━━━━━╮💛🌟
-💛┃ 🏆 𝐏𝐎𝐒𝐈𝐓𝐈𝐎𝐍 ➤ #${rank} ┃💛
-✨┃ 💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${xp} ┃✨
-🌟┃ ⚡ 𝐋𝐄𝐕𝐄𝐋 ➤ ${level} ┃🌟
-💛╰━━━━━━━━━━━━━━╯💛
-✨👑〔 ⚡ 𝐐𝐔𝐈𝐂𝐊 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒 〕👑✨
-💛 /rank  •  /top  •  /profile
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　💛 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💛
-💛✨👑━━━━━━━━━━━━👑✨💛`;
+  return frame({
+    edge: '💛', title: '✨👑 𝐆𝐎𝐋𝐃 𝐑𝐎𝐘𝐀𝐋 👑✨', heading: '🏆 𝐌𝐘 𝐑𝐀𝐍𝐊',
+    lines: [
+      \`𓆩👑𓆪 @${tag} 𓆩👑𓆪\`,
+      \`🥇 𝐑𝐀𝐍𝐊 ➤ #${rank}\`,
+      \`💎 𝐓𝐎𝐓𝐀𝐋 𝐗𝐏 ➤ ${xp}\`,
+      \`⚡ 𝐋𝐄𝐕𝐄𝐋 ➤ ${level}\`
+    ],
+    commands: '/r Rank  •  /p Profile',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function leaderboardCard({ rows, count }) {
-  return `🧡🔶🏆🔸🧡🔸🔸🔸🧡🏆🔶🧡
-   🏆🧡 𝐎𝐑𝐀𝐍𝐆𝐄 𝐄𝐋𝐈𝐓𝐄 🧡🏆
-🔶🏆╔═══〔 👑 𝐓𝐎𝐏 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 〕═══╗🏆🔶
-${rows || '🧡║ এখনো কোনো Ranking নেই। ║🧡'}
-🧡╚━━━━━━━━━━━━━━━━━━━━╝🧡
-🧡🔶〔 𝐋𝐄𝐀𝐃𝐄𝐑𝐁𝐎𝐀𝐑𝐃 〕🔶🧡
-🔸🧡╭━━━━━━━━━━━━━━╮🧡🔸
-🧡┃ 👥 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 ➤ ${count} ┃🧡
-🧡╰━━━━━━━━━━━━━━╯🧡
-🔶🏆〔 ⚡ 𝐐𝐔𝐈𝐂𝐊 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒 〕🏆🔶
-🧡 /top  •  /rank  •  /profile
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　🧡 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🧡
-🧡🔶🏆━━━━━━━━━━━━🏆🔶🧡`;
+  return frame({
+    edge: '🧡', title: '🏆 𝐎𝐑𝐀𝐍𝐆𝐄 𝐄𝐋𝐈𝐓𝐄 🏆', heading: '👑 𝐓𝐎𝐏 𝐌𝐄𝐌𝐁𝐄𝐑𝐒',
+    lines: [\`👥 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 ➤ ${count}\`, ...(rows ? rows.split('\\n').slice(0, 10).map(line => line.replace(/^[🧡║ ]+|[ 🧡║]+$/g, '')) : ['এখনো Ranking নেই।'])],
+    commands: '/top Leaderboard  •  /r My Rank',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function welcomeCard({ tag, introPrompt = true }) {
-  return `💚🍀🌿🪴💚🌿🌿🌿💚🪴🍀💚
-   🍀💚 𝐄𝐌𝐄𝐑𝐀𝐋𝐃 𝐑𝐎𝐘𝐀𝐋 💚🍀
-🌿🍀╔═══〔 🎉 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 〕═══╗🍀🌿
-💚║　　　　　　　　　　　║💚
-🍀║　𓆩🌿𓆪 @${tag} 𓆩🌿𓆪　║🍀
-💚║　　　　　　　　　　　║💚
-🌿║　🎊 𝐍𝐄𝐖 𝐌𝐄𝐌𝐁𝐄𝐑 🎊　║🌿
-🍀╚━━━━━━━━━━━━━━━━╝🍀
-💚🍀〔 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐓𝐇𝐄 𝐂𝐈𝐑𝐂𝐋𝐄 〕🍀💚
-🌿💚╭━━━━━━━━━━━━━━╮💚🌿
-🍀┃ 🤝 𝐌𝐄𝐄𝐓 𝐍𝐄𝐖 𝐅𝐑𝐈𝐄𝐍𝐃𝐒 ┃🍀
-💚┃ 🌿 𝐄𝐍𝐉𝐎𝐘 𝐓𝐇𝐄 𝐆𝐑𝐎𝐔𝐏 ┃💚
-🌿╰━━━━━━━━━━━━━━╯🌿
-${introPrompt ? '💚🍀〔 ✍️ 𝐘𝐎𝐔𝐑 𝐈𝐍𝐓𝐑𝐎 〕🍀💚\n💚 এই মেসেজের Reply দিয়ে Name, Home, Age, Study ও Birthday লিখো।\n' : ''}💚🍀〔 ⚡ 𝐐𝐔𝐈𝐂𝐊 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒 〕🍀💚
-💚 /profile  •  /rank  •  /help
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　💚 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💚
-💚🍀🌿━━━━━━━━━━━━🌿🍀💚`;
+  return frame({
+    edge: '💚', title: '🍀💚 𝐄𝐌𝐄𝐑𝐀𝐋𝐃 𝐑𝐎𝐘𝐀𝐋 💚🍀', heading: '🎉 𝐖𝐄𝐋𝐂𝐎𝐌𝐄',
+    lines: [
+      \`𓆩🌿𓆪 @${tag} 𓆩🌿𓆪\`,
+      '🤝 নতুন Member-কে স্বাগতম!',
+      '🌿 বন্ধু হও • আড্ডা দাও'
+    , ...(introPrompt ? ['✍️ Intro দিতে এই মেসেজে Reply করো।', 'Name • Home • Age • Study • Birthday'] : [])],
+    commands: '/p Profile  •  /help Commands',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function goodbyeCard({ tag }) {
-  return `🤍❄️🕊️▫️🤍▫️▫️▫️🤍🕊️❄️🤍
-   ❄️🤍 𝐒𝐈𝐋𝐕𝐄𝐑 𝐑𝐎𝐘𝐀𝐋 🤍❄️
-❄️🕊️╔═══〔 👋 𝐆𝐎𝐎𝐃𝐁𝐘𝐄 〕═══╗🕊️❄️
-🤍║　　　　　　　　　　　║🤍
-❄️║　𓆩🕊️𓆪 @${tag} 𓆩🕊️𓆪　║❄️
-🤍║　　　　　　　　　　　║🤍
-🕊️║　𝐋𝐄𝐅𝐓 𝐓𝐇𝐄 𝐆𝐑𝐎𝐔𝐏　║🕊️
-❄️╚━━━━━━━━━━━━━━━━╝❄️
-🤍❄️〔 𝐅𝐀𝐑𝐄𝐖𝐄𝐋𝐋 〕❄️🤍
-▫️🤍╭━━━━━━━━━━━━━━╮🤍▫️
-❄️┃ 🕊️ 𝐁𝐄𝐒𝐓 𝐎𝐅 𝐋𝐔𝐂𝐊 ┃❄️
-🤍┃ ❄️ 𝐂𝐎𝐌𝐄 𝐁𝐀𝐂𝐊 𝐒𝐎𝐎𝐍 ┃🤍
-▫️╰━━━━━━━━━━━━━━╯▫️
-🤍 /help  •  /rules
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　🤍 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🤍
-🤍❄️🕊️━━━━━━━━━━━━🕊️❄️🤍`;
+  return frame({
+    edge: '🤍', title: '❄️🤍 𝐒𝐈𝐋𝐕𝐄𝐑 𝐑𝐎𝐘𝐀𝐋 🤍❄️', heading: '👋 𝐆𝐎𝐎𝐃𝐁𝐘𝐄',
+    lines: [\`𓆩🕊️𓆪 @${tag} 𓆩🕊️𓆪\`, '🤍 গ্রুপ ছেড়ে চলে গেছে।', '🕊️ ভালো থেকো, আবার এসো!'],
+    commands: '/help Rules',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function quizCard({ question, number = 1 }) {
-  return `💜🔮✨💎💜✨✨✨💜💎🔮💜
-   🔮💜 𝐀𝐌𝐄𝐓𝐇𝐘𝐒𝐓 𝐐𝐔𝐈𝐙 💜🔮
-✨🔮╔═══〔 🧠 𝐐𝐔𝐈𝐙 𝐓𝐈𝐌𝐄 〕═══╗🔮✨
-💜║　𝐐𝐔𝐄𝐒𝐓𝐈𝐎𝐍 #${number}　║💜
-🔮║　${question}　║🔮
-✨╚━━━━━━━━━━━━━━━━╝✨
-💜🔮〔 𝐘𝐎𝐔𝐑 𝐓𝐔𝐑𝐍 〕🔮💜
-🔮💜╭━━━━━━━━━━━━━━╮💜🔮
-💜┃ ⏳ 𝐓𝐈𝐌𝐄 ➤ 60 SECONDS ┃💜
-✨┃ 🏆 𝐅𝐈𝐑𝐒𝐓 𝐂𝐎𝐑𝐑𝐄𝐂𝐓 𝐖𝐈𝐍𝐒 ┃✨
-🔮╰━━━━━━━━━━━━━━╯🔮
-💜 /quiz  •  /quizrank
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　💜 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💜
-💜🔮✨━━━━━━━━━━━━✨🔮💜`;
+  return frame({
+    edge: '💜', title: '🔮💜 𝐀𝐌𝐄𝐓𝐇𝐘𝐒𝐓 𝐐𝐔𝐈𝐙 💜🔮', heading: \`🧠 𝐐𝐔𝐈𝐙 #${number}\`,
+    lines: [question, '⏳ সময়: ৬০ সেকেন্ড', '🏆 প্রথম সঠিক উত্তর জিতবে!'],
+    commands: '/quiz নতুন Quiz',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function birthdayCard({ tag, date, countdown, greeting = false }) {
-  return `🩷🌸🎀💗🌸🌸🌸🌸💗🎀🩷
-   🎀🩷 𝐏𝐈𝐍𝐊 𝐑𝐎𝐘𝐀𝐋 🩷🎀
-🌸🎀╔══〔 🎂 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 〕══╗🎀🌸
-🩷║　　　　　　　　　　　║🩷
-🎀║　𓆩🌷𓆪 @${tag} 𓆩🌷𓆪　║🎀
-🩷║　　　　　　　　　　　║🩷
-🌸║　🎉 ${greeting ? '𝐇𝐀𝐏𝐏𝐘 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘' : '𝐘𝐎𝐔𝐑 𝐒𝐏𝐄𝐂𝐈𝐀𝐋 𝐃𝐀𝐘'}　║🌸
-🎀╚━━━━━━━━━━━━━━╝🎀
-🩷🌸🎀〔 𝐒𝐏𝐄𝐂𝐈𝐀𝐋 𝐃𝐀𝐘 〕🎀🌸🩷
-🌸🩷╭━━━━━━━━━━━━╮🩷🌸
-🎀┃ 🎁 𝐁𝐄𝐒𝐓 𝐖𝐈𝐒𝐇𝐄𝐒 ┃🎀
-🩷┃ 🌷 ${date || countdown || '𝐌𝐀𝐘 𝐘𝐎𝐔 𝐒𝐇𝐈𝐍𝐄'} ┃🩷
-🌸╰━━━━━━━━━━━━╯🌸
-🩷🎀〔 ⚡ 𝐐𝐔𝐈𝐂𝐊 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒 〕🎀🩷
-🌸 /birthday  •  /setbirthday
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　🩷 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩷
-🩷🌸🎀💗━━━━━━━━━━━━💗🎀🌸🩷`;
+  return frame({
+    edge: '🩷', title: '🌸🎀 𝐏𝐈𝐍𝐊 𝐑𝐎𝐘𝐀𝐋 🎀🌸', heading: '🎂 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘',
+    lines: [
+      \`𓆩🌷𓆪 @${tag} 𓆩🌷𓆪\`,
+      greeting ? '🎉 𝐇𝐀𝐏𝐏𝐘 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘!' : '🌷 𝐘𝐎𝐔𝐑 𝐒𝐏𝐄𝐂𝐈𝐀𝐋 𝐃𝐀𝐘',
+      date || countdown || '🎁 শুভ জন্মদিন!'
+    ],
+    commands: '/birthday Birthday Info',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function summaryCard({ messages, members, top }) {
-  return `🩵🌊🫧💠🩵🫧🫧🫧🩵💠🌊🩵
-   🌊🩵 𝐓𝐄𝐀𝐋 𝐑𝐎𝐘𝐀𝐋 🩵🌊
-🫧🌊╔═══〔 📊 𝐆𝐑𝐎𝐔𝐏 𝐑𝐄𝐏𝐎𝐑𝐓 〕═══╗🌊🫧
-🩵║　👥 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 ➤ ${members}　║🩵
-🌊║　💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${messages}　║🌊
-🩵╚━━━━━━━━━━━━━━━━╝🩵
-🩵🌊〔 𝐆𝐑𝐎𝐔𝐏 𝐀𝐂𝐓𝐈𝐕𝐈𝐓𝐘 〕🌊🩵
-🫧🩵╭━━━━━━━━━━━━━━╮🩵🫧
-${top || '🌊┃ এখনো Activity নেই। ┃🌊'}
-🩵╰━━━━━━━━━━━━━━╯🩵
-🩵🌊〔 ⚡ 𝐐𝐔𝐈𝐂𝐊 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒 〕🌊🩵
-🩵 /summary  •  /top  •  /help
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　🩵 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🩵
-🩵🌊🫧━━━━━━━━━━━━🫧🌊🩵`;
+  return frame({
+    edge: '🩵', title: '🌊🩵 𝐓𝐄𝐀𝐋 𝐑𝐎𝐘𝐀𝐋 🩵🌊', heading: '📊 𝐆𝐑𝐎𝐔𝐏 𝐑𝐄𝐏𝐎𝐑𝐓',
+    lines: [
+      \`👥 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 ➤ ${members}\`,
+      \`💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${messages}\`,
+      '🏆 𝐓𝐎𝐏 𝐀𝐂𝐓𝐈𝐕𝐄',
+      ...(top ? top.split('\\n').slice(0, 3).map(line => line.replace(/^[🩵┃ ]+|[ 🩵┃]+$/g, '')) : ['এখনো Activity নেই।'])
+    ],
+    commands: '/summary Group Report',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function warningCard({ tag, reason, count = 1 }) {
-  return `❤️🚨🔺⚠️❤️🔺🔺🔺❤️⚠️🚨❤️
-   🚨❤️ 𝐂𝐑𝐈𝐌𝐒𝐎𝐍 𝐑𝐎𝐘𝐀𝐋 ❤️🚨
-🔺🚨╔═══〔 ⚠️ 𝐖𝐀𝐑𝐍𝐈𝐍𝐆 〕═══╗🚨🔺
-❤️║　𓆩⚠️𓆪 @${tag} 𓆩⚠️𓆪　║❤️
-🚨║　🚨 𝐖𝐀𝐑𝐍𝐈𝐍𝐆 ${count}/03　║🚨
-❤️╚━━━━━━━━━━━━━━━━╝❤️
-❤️🚨〔 𝐌𝐎𝐃𝐄𝐑𝐀𝐓𝐈𝐎𝐍 〕🚨❤️
-🔺❤️╭━━━━━━━━━━━━━━╮❤️🔺
-❤️┃ 📌 𝐑𝐄𝐀𝐒𝐎𝐍 ➤ ${reason} ┃❤️
-🚨┃ ⚖️ 𝐒𝐓𝐀𝐓𝐔𝐒 ➤ ISSUED ┃🚨
-❤️╰━━━━━━━━━━━━━━╯❤️
-❤️ /warns  •  /rules
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　❤️ 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 ❤️
-❤️🚨🔺━━━━━━━━━━━━🔺🚨❤️`;
+  return frame({
+    edge: '❤️', title: '🚨❤️ 𝐂𝐑𝐈𝐌𝐒𝐎𝐍 𝐑𝐎𝐘𝐀𝐋 ❤️🚨', heading: '⚠️ 𝐖𝐀𝐑𝐍𝐈𝐍𝐆',
+    lines: [
+      \`𓆩⚠️𓆪 @${tag} 𓆩⚠️𓆪\`,
+      \`🚨 𝐖𝐀𝐑𝐍𝐈𝐍𝐆 ➤ ${count}/03\`,
+      \`📌 𝐑𝐄𝐀𝐒𝐎𝐍 ➤ ${reason}\`
+    ],
+    commands: '/warns Warning History',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function pollCard({ question, options, total }) {
-  const optionLines = options.map((option, i) => `🧡┃ ${['🔸','🔶','🌟','🔸','🔶'][i]} ${option.trim()} ┃🧡`).join('\n');
-  return `🧡🔶🌟🔸🧡🔸🔸🔸🧡🌟🔶🧡
-   🌟🧡 𝐀𝐌𝐁𝐄𝐑 𝐑𝐎𝐘𝐀𝐋 🧡🌟
-🔶🌟╔═══〔 🗳️ 𝐆𝐑𝐎𝐔𝐏 𝐏𝐎𝐋𝐋 〕═══╗🌟🔶
-🧡║　${question.trim()}　║🧡
-🔶╚━━━━━━━━━━━━━━━━╝🔶
-🧡🔶〔 𝐕𝐎𝐓𝐄 𝐎𝐏𝐓𝐈𝐎𝐍𝐒 〕🔶🧡
-🧡╭━━━━━━━━━━━━━━╮🧡
-${optionLines}
-🧡╰━━━━━━━━━━━━━━╯🧡
-🧡🔶〔 𝐕𝐎𝐓𝐄 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒 〕🔶🧡
-🧡 /vote নম্বর  •  /pollresult
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　🧡 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 🧡
-🧡🔶🌟━━━━━━━━━━━━🌟🔶🧡`;
+  return frame({
+    edge: '🧡', title: '🔶🧡 𝐀𝐌𝐁𝐄𝐑 𝐑𝐎𝐘𝐀𝐋 🧡🔶', heading: '🗳️ 𝐆𝐑𝐎𝐔𝐏 𝐏𝐎𝐋𝐋',
+    lines: [
+      question.trim(),
+      ...options.slice(0, 5).map((option, i) => \`${i + 1}. ${option.trim()}\`),
+      \`🗳️ 𝐓𝐎𝐓𝐀𝐋 𝐕𝐎𝐓𝐄 ➤ ${total ?? 0}\`
+    ],
+    commands: '/vote Number  •  /pollresult Results',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function dailyCard({ reward, streak, xp, claimed = true }) {
-  return claimed
-    ? `💛🎁🌟👑💛🌟🌟🌟💛👑🎁💛
-   🎁💛 𝐆𝐎𝐋𝐃 𝐑𝐄𝐖𝐀𝐑𝐃 💛🎁
-🌟👑╔═══〔 🎁 𝐃𝐀𝐈𝐋𝐘 𝐆𝐈𝐅𝐓 〕═══╗👑🌟
-💛║　🎉 𝐑𝐄𝐖𝐀𝐑𝐃 𝐂𝐋𝐀𝐈𝐌𝐄𝐃　║💛
-👑╚━━━━━━━━━━━━━━━━╝👑
-💛✨〔 𝐘𝐎𝐔𝐑 𝐑𝐄𝐖𝐀𝐑𝐃 〕✨💛
-🌟💛╭━━━━━━━━━━━━━━╮💛🌟
-💛┃ 🎁 𝐄𝐀𝐑𝐍𝐄𝐃 ➤ +${reward} XP ┃💛
-✨┃ 🔥 𝐒𝐓𝐑𝐄𝐀𝐊 ➤ ${streak} DAYS ┃✨
-🌟┃ 💎 𝐓𝐎𝐓𝐀𝐋 ➤ ${xp} XP ┃🌟
-💛╰━━━━━━━━━━━━━━╯💛
-💛 /daily  •  /rank  •  /profile
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　💛 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💛
-💛🎁🌟━━━━━━━━━━━━🌟🎁💛`
-    : `💛🎁🌟👑💛🌟🌟🌟💛👑🎁💛
-   🎁💛 𝐆𝐎𝐋𝐃 𝐑𝐄𝐖𝐀𝐑𝐃 💛🎁
-🌟👑╔═══〔 ⏳ 𝐀𝐋𝐑𝐄𝐀𝐃𝐘 𝐂𝐋𝐀𝐈𝐌𝐄𝐃 〕═══╗👑🌟
-💛║　তোমার আজকের Reward নেওয়া হয়েছে।　║💛
-👑╚━━━━━━━━━━━━━━━━╝👑
-💛✨〔 𝐘𝐎𝐔𝐑 𝐏𝐑𝐎𝐆𝐑𝐄𝐒𝐒 〕✨💛
-🌟💛╭━━━━━━━━━━━━━━╮💛🌟
-💛┃ 🔥 𝐒𝐓𝐑𝐄𝐀𝐊 ➤ ${streak} DAYS ┃💛
-✨┃ 💎 𝐓𝐎𝐓𝐀𝐋 ➤ ${xp} XP ┃✨
-💛╰━━━━━━━━━━━━━━╯💛
-💛 আগামীকাল আবার /daily লেখো।
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　💛 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💛
-💛🎁🌟━━━━━━━━━━━━🌟🎁💛`;
+  return frame({
+    edge: '💛', title: '🎁💛 𝐆𝐎𝐋𝐃 𝐑𝐄𝐖𝐀𝐑𝐃 💛🎁', heading: claimed ? '🎁 𝐃𝐀𝐈𝐋𝐘 𝐆𝐈𝐅𝐓' : '⏳ 𝐀𝐋𝐑𝐄𝐀𝐃𝐘 𝐂𝐋𝐀𝐈𝐌𝐄𝐃',
+    lines: claimed
+      ? [\`🎉 𝐄𝐀𝐑𝐍𝐄𝐃 ➤ +${reward} XP\`, \`🔥 𝐒𝐓𝐑𝐄𝐀𝐊 ➤ ${streak} DAYS\`, \`💎 𝐓𝐎𝐓𝐀𝐋 ➤ ${xp} XP\`]
+      : ['আজকের Reward নেওয়া হয়েছে।', \`🔥 𝐒𝐓𝐑𝐄𝐀𝐊 ➤ ${streak} DAYS\`, \`💎 𝐓𝐎𝐓𝐀𝐋 ➤ ${xp} XP\`, 'আগামীকাল আবার /daily লেখো।'],
+    commands: '/daily Claim Reward',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
 
 export function achievementCard({ lines, unlocked, total }) {
-  return `💜🪻🔮💎💜💎💎💎💜🔮🪻💜
-   🪻💜 𝐀𝐌𝐄𝐓𝐇𝐘𝐒𝐓 𝐇𝐎𝐍𝐎𝐔𝐑𝐒 💜🪻
-🔮🪻╔═══〔 🏅 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒 〕═══╗🪻🔮
-💜║　　　　　　　　　　　║💜
-${lines}
-💜╚━━━━━━━━━━━━━━━━╝💜
-💜🪻〔 𝐘𝐎𝐔𝐑 𝐏𝐑𝐎𝐆𝐑𝐄𝐒𝐒 〕🪻💜
-🔮💜╭━━━━━━━━━━━━━━╮💜🔮
-💜┃ 🏆 𝐔𝐍𝐋𝐎𝐂𝐊𝐄𝐃 ➤ ${unlocked}/${total} ┃💜
-🔮╰━━━━━━━━━━━━━━╯🔮
-💜 /achievements  •  /profile
-　　　 👑 𝐇𝐔𝐉𝐔𝐑 👑
-　💜 𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄 💜
-💜🪻🔮━━━━━━━━━━━━🔮🪻💜`;
+  return frame({
+    edge: '💜', title: '🪻💜 𝐀𝐌𝐄𝐓𝐇𝐘𝐒𝐓 𝐇𝐎𝐍𝐎𝐔𝐑𝐒 💜🪻', heading: '🏅 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒',
+    lines: [
+      ...(lines ? lines.split('\\n').slice(0, 8).map(line => line.replace(/^[💜║ ]+|[ 💜║]+$/g, '')) : ['এখনো Badge নেই।']),
+      \`🏆 𝐔𝐍𝐋𝐎𝐂𝐊𝐄𝐃 ➤ ${unlocked}/${total}\`
+    ],
+    commands: '/achievements My Badges',
+    brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
+  });
 }
