@@ -1,6 +1,6 @@
 const frame = ({ edge, title, heading, lines = [], commands = '', brand }) => {
   const side = (value = '') => \`${edge}┃ ${value} ┃${edge}\`;
-  const body = lines.map(side).join('\\n');
+  const body = lines.map(side).join('\n');
   const commandLine = commands ? \`${edge}⚡ ${commands} ${edge}\` : '';
   return [
     \`${edge}━━━━━━━━━━━━━━━━━━${edge}\`,
@@ -11,7 +11,7 @@ const frame = ({ edge, title, heading, lines = [], commands = '', brand }) => {
     \`${edge}╠══ 👑 𝐇𝐔𝐉𝐔𝐑 ══╣${edge}\`,
     \`${edge}  ${brand}  ${edge}\`,
     \`${edge}━━━━━━━━━━━━━━━━━━${edge}\`
-  ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\n');
 };
 
 export function profileCard({ member, level, rank, tag }) {
@@ -47,7 +47,7 @@ export function rankCard({ tag, rank, xp, level }) {
 export function leaderboardCard({ rows, count }) {
   return frame({
     edge: '🧡', title: '🏆 𝐎𝐑𝐀𝐍𝐆𝐄 𝐄𝐋𝐈𝐓𝐄 🏆', heading: '👑 𝐓𝐎𝐏 𝐌𝐄𝐌𝐁𝐄𝐑𝐒',
-    lines: [\`👥 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 ➤ ${count}\`, ...(rows ? rows.split('\\n').slice(0, 10).map(line => line.replace(/^[🧡║ ]+|[ 🧡║]+$/g, '')) : ['এখনো Ranking নেই।'])],
+    lines: [\`👥 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 ➤ ${count}\`, ...(rows ? rows.split('\n').slice(0, 10).map(line => line.replace(/^[🧡║ ]+|[ 🧡║]+$/g, '')) : ['এখনো Ranking নেই।'])],
     commands: '/top Leaderboard  •  /r My Rank',
     brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
   });
@@ -104,7 +104,7 @@ export function summaryCard({ messages, members, top }) {
       \`👥 𝐌𝐄𝐌𝐁𝐄𝐑𝐒 ➤ ${members}\`,
       \`💬 𝐌𝐄𝐒𝐒𝐀𝐆𝐄𝐒 ➤ ${messages}\`,
       '🏆 𝐓𝐎𝐏 𝐀𝐂𝐓𝐈𝐕𝐄',
-      ...(top ? top.split('\\n').slice(0, 3).map(line => line.replace(/^[🩵┃ ]+|[ 🩵┃]+$/g, '')) : ['এখনো Activity নেই।'])
+      ...(top ? top.split('\n').slice(0, 3).map(line => line.replace(/^[🩵┃ ]+|[ 🩵┃]+$/g, '')) : ['এখনো Activity নেই।'])
     ],
     commands: '/summary Group Report',
     brand: '𝐓𝐇𝐄 𝐈𝐍𝐍𝐄𝐑 𝐂𝐈𝐑𝐂𝐋𝐄'
@@ -152,7 +152,7 @@ export function achievementCard({ lines, unlocked, total }) {
   return frame({
     edge: '💜', title: '🪻💜 𝐀𝐌𝐄𝐓𝐇𝐘𝐒𝐓 𝐇𝐎𝐍𝐎𝐔𝐑𝐒 💜🪻', heading: '🏅 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒',
     lines: [
-      ...(lines ? lines.split('\\n').slice(0, 8).map(line => line.replace(/^[💜║ ]+|[ 💜║]+$/g, '')) : ['এখনো Badge নেই।']),
+      ...(lines ? lines.split('\n').slice(0, 8).map(line => line.replace(/^[💜║ ]+|[ 💜║]+$/g, '')) : ['এখনো Badge নেই।']),
       \`🏆 𝐔𝐍𝐋𝐎𝐂𝐊𝐄𝐃 ➤ ${unlocked}/${total}\`
     ],
     commands: '/achievements My Badges',
